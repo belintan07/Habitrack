@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#ea580c"/>
+<meta name="description" content="HabiTrack Global — 365 Days of Discipline by Belintan Ben | TARAMSYS PVT LTD"/>
+<meta property="og:title" content="HabiTrack Global by Belintan Ben"/>
+<meta property="og:description" content="365 Days of Discipline — Track habits. Join the global community. Ini excuses ku chance illa."/>
+<title>HabiTrack Global — by Belintan Ben</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;0,9..144,800;1,9..144,400&family=Geist:wght@300;400;500;600&display=swap"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body,#root{height:100%;font-family:'Geist',system-ui,sans-serif;}
+body{background:#fdf8f5;color:#1a0e06;-webkit-font-smoothing:antialiased;}
+@media(max-width:639px){input,select,textarea{font-size:16px!important;}}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:#edd9c8;border-radius:4px;}
+@keyframes htUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes htIn{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+@keyframes htPulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes htSpin{to{transform:rotate(360deg)}}
+@keyframes htHeart{0%{transform:scale(1)}40%{transform:scale(1.5)}100%{transform:scale(1)}}
+@keyframes htSlide{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+.ht-fd{font-family:'Fraunces',Georgia,serif;}
+.ht-up{animation:htUp .35s ease both;}
+.ht-in{animation:htIn .3s cubic-bezier(.34,1.56,.64,1) both;}
+.ht-slide{animation:htSlide .3s ease both;}
+.ht-card{background:var(--bgc);border:1px solid var(--bd);border-radius:14px;padding:16px;transition:all .15s;}
+.ht-btn{padding:10px 20px;border-radius:999px;border:1.5px solid var(--bd);background:transparent;color:var(--tx);font-family:'Geist',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;-webkit-tap-highlight-color:transparent;}
+.ht-btn:hover{background:var(--bgh);}
+.ht-btn.pr{background:#ea580c;border-color:#ea580c;color:#fff;box-shadow:0 2px 8px rgba(234,88,12,.3);}
+.ht-btn.pr:hover{background:#c2410c;border-color:#c2410c;}
+.ht-btn.sm{padding:6px 14px;font-size:12px;}
+.ht-btn:disabled{opacity:.5;cursor:not-allowed;}
+.ht-inp{width:100%;padding:12px 14px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bgi);color:var(--tx);font-family:'Geist',sans-serif;font-size:14px;outline:none;transition:border .2s,box-shadow .2s;}
+.ht-inp:focus{border-color:#ea580c;box-shadow:0 0 0 3px rgba(234,88,12,.14);}
+.ht-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;}
+.ht-tab{padding:9px 4px;border-radius:0;border:none;background:transparent;color:var(--txs);font-family:'Geist',sans-serif;font-size:11px;font-weight:500;cursor:pointer;transition:all .15s;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;-webkit-tap-highlight-color:transparent;}
+.ht-tab.ac{color:#ea580c;}
+.ht-av{border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script type="text/babel" data-presets="react">
+const {useState,useEffect,useCallback,useRef}=React;
+
+/* ══ CONSTANTS ══ */
+const OWNER={uid:"HBT-BEL-00001",name:"Belintan Ben",avatar:"🏆",color:"#ea580c",isOwner:true,
+  bio:"Building discipline. @sjoshua08 · TARAMSYS PVT LTD · \"Ini excuses ku chance illa\"",createdAt:"2026-01-01"};
+const SUGGEST=[
+  {name:"Morning Prayer",icon:"🙏"},{name:"Workout / Gym",icon:"💪"},{name:"Read 30 Minutes",icon:"📚"},
+  {name:"Code 1 Hour",icon:"💻"},{name:"Help Someone Today",icon:"🤝"},{name:"No Phone After 10pm",icon:"📵"},
+  {name:"Journal Writing",icon:"✍️"},{name:"Cold Shower",icon:"🚿"},{name:"Ship Something",icon:"🚀"},
+  {name:"Connect with Friend",icon:"👥"},{name:"Drink 2L Water",icon:"💧"},{name:"Walk 30 Minutes",icon:"🚶"},
+];
+const PALETTE=["#ea580c","#6366f1","#0d9488","#f59e0b","#8b5cf6","#0891b2","#16a34a","#e11d48"];
+const AVATARS=["🏆","🌟","🔥","⚡","🎯","💎","🚀","🌊","🦋","🎨","🦁","🐉"];
+const MONTHS=["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const MDAYS=[31,28,31,30,31,30,31,31,30,31,30,31];
+const YEAR=2026;
+const EMOJIS=["🎯","🏋️","📖","💻","🤝","🧘","✍️","🚿","🚀","👥","💧","🌿","🎵","🌅","💪"];
+
+/* ══ UTILS ══ */
+const todayStr=()=>new Date().toISOString().split("T")[0];
+const tsNow=()=>new Date().toISOString();
+const mkUID=n=>`HBT-${n.replace(/\s+/g,"").replace(/[^a-zA-Z]/g,"").toUpperCase().slice(0,3).padEnd(3,"X")}-${Math.floor(10000+Math.random()*90000)}`;
+const calcStreak=(logs={})=>{let s=0;const d=new Date();while(true){const k=d.toISOString().split("T")[0];if(logs[k]){s++;d.setDate(d.getDate()-1);}else break;}return s;};
+const timeAgo=iso=>{const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return"just now";if(s<3600)return`${Math.floor(s/60)}m ago`;if(s<86400)return`${Math.floor(s/3600)}h ago`;return`${Math.floor(s/86400)}d ago`;};
+
+/* ══ STORAGE — localStorage with shared simulation ══ */
+const lsGet=(k)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch{return null;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+
+const getUsers=()=>lsGet("ht_users")||[];
+const saveUsers=u=>lsSet("ht_users",u);
+const getFeed=()=>lsGet("ht_feed")||[];
+const addFeed=item=>{const f=getFeed();lsSet("ht_feed",[item,...f].slice(0,80));};
+const getLikes=()=>lsGet("ht_likes")||{count:12,likedBy:[]};
+const saveLikes=l=>lsSet("ht_likes",l);
+const getMyHabits=uid=>lsGet(`ht_h_${uid}`)||[];
+const saveMyHabits=(uid,h)=>lsSet(`ht_h_${uid}`,h);
+const getSession=()=>lsGet("ht_session");
+const saveSession=u=>lsSet("ht_session",u);
+
+/* ══ THEME ══ */
+const THEMES={
+  light:{bg:"#fdf8f5",bgc:"#ffffff",bgr:"#faf3ee",bgi:"#fdf8f5",bgh:"#f5ece4",bgb:"#ffffffee",
+    bd:"#edd9c8",bds:"#dfc0a8",tx:"#1a0e06",txs:"#78604e",txm:"#b8957e"},
+  dark:{bg:"#0f0a06",bgc:"#1a1008",bgr:"#221508",bgi:"#150d04",bgh:"#2a1c0c",bgb:"#1a1008ee",
+    bd:"#2e1e0a",bds:"#3d2810",tx:"#fdf0e6",txs:"#c4956a",txm:"#7a5535"},
+};
+function applyTheme(mode){
+  const t=THEMES[mode];
+  const r=document.documentElement.style;
+  Object.entries(t).forEach(([k,v])=>r.setProperty(`--${k}`,v));
+  document.body.style.background=t.bg;
+  document.body.style.color=t.tx;
+}
+
+/* ══ SHARED COMPONENTS ══ */
+function Toast({msg}){
+  if(!msg)return null;
+  return <div style={{position:"fixed",bottom:70,left:"50%",transform:"translateX(-50%)",zIndex:9999,
+    background:"#ea580c",color:"#fff",padding:"10px 20px",borderRadius:999,fontSize:13,fontWeight:500,
+    boxShadow:"0 4px 20px rgba(234,88,12,.4)",animation:"htUp .3s ease",whiteSpace:"nowrap",
+    maxWidth:"90vw",textAlign:"center"}}>{msg}</div>;
+}
+
+function Av({user,size=38}){
+  return <div className="ht-av" style={{width:size,height:size,background:user.color+"22",
+    border:`2px solid ${user.color}66`,fontSize:size*.44}}>{user.avatar}</div>;
+}
+
+function Spinner(){
+  return <span style={{width:15,height:15,border:"2px solid rgba(255,255,255,.3)",borderTopColor:"#fff",
+    borderRadius:"50%",animation:"htSpin .7s linear infinite",display:"inline-block"}}/>;
+}
+
+/* ══ JOIN SCREEN ══ */
+function JoinScreen({onJoin,users,mode,toggleMode}){
+  const [name,setName]=useState("");
+  const [avatar,setAvatar]=useState("🌟");
+  const [color,setColor]=useState(PALETTE[1]);
+  const [step,setStep]=useState(1);
+  const [loading,setLoading]=useState(false);
+  const [err,setErr]=useState("");
+
+  const go=async()=>{
+    if(name.trim().length<2){setErr("Min 2 characters");return;}
+    setErr("");setLoading(true);
+    await onJoin(name.trim(),avatar,color);
+    setLoading(false);
+  };
+
+  const demos=[
+    {name:"Belintan Ben",avatar:"🏆",color:"#ea580c",badge:"👑 Owner"},
+    {name:"Arjun Sharma",avatar:"🌟",color:"#6366f1"},
+    {name:"Priya Nair",avatar:"🚀",color:"#f59e0b"},
+  ];
+
+  return (
+    <div style={{minHeight:"100vh",background:"var(--bg)",display:"flex",flexDirection:"column"}}>
+      {/* Header */}
+      <div style={{padding:"14px 20px",borderBottom:"1px solid var(--bd)",background:"var(--bgc)",
+        display:"flex",alignItems:"center",justifyContent:"space-between",flexShrink:0}}>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <div style={{width:30,height:30,borderRadius:8,background:"#ea580c",color:"#fff",
+            display:"flex",alignItems:"center",justifyContent:"center",fontSize:15}}>📋</div>
+          <div>
+            <div className="ht-fd" style={{fontSize:16,fontWeight:700,color:"var(--tx)",letterSpacing:"-.3px",lineHeight:1}}>HabiTrack</div>
+            <div style={{fontSize:9,color:"var(--txm)",letterSpacing:"1.5px",fontWeight:600}}>GLOBAL</div>
+          </div>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:10}}>
+          <div style={{display:"flex",alignItems:"center",gap:5}}>
+            <div style={{width:6,height:6,borderRadius:"50%",background:"#22c55e",animation:"htPulse 2s infinite"}}/>
+            <span style={{fontSize:11,color:"var(--txs)"}}>{users.length} members</span>
+          </div>
+          <button onClick={toggleMode} style={{width:34,height:34,borderRadius:"50%",background:"var(--bgr)",
+            border:"1px solid var(--bd)",cursor:"pointer",fontSize:15,display:"flex",
+            alignItems:"center",justifyContent:"center"}}>{mode==="light"?"🌙":"☀️"}</button>
+        </div>
+      </div>
+
+      {/* Body */}
+      <div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",padding:"24px 16px",overflowY:"auto"}}>
+        <div style={{width:"100%",maxWidth:400}}>
+          <div className="ht-up" style={{marginBottom:22}}>
+            <div style={{fontSize:11,color:"var(--txm)",fontWeight:600,letterSpacing:1,textTransform:"uppercase",marginBottom:8}}>
+              👑 Built by BELINTAN BEN · @sjoshua08
+            </div>
+            <h1 className="ht-fd" style={{fontSize:"clamp(30px,8vw,48px)",fontWeight:800,color:"var(--tx)",lineHeight:1.05,letterSpacing:-2,marginBottom:10}}>
+              Join the world's<br/>
+              <em style={{color:"#ea580c",fontStyle:"italic",fontWeight:300}}>discipline</em> community.
+            </h1>
+            <p style={{fontSize:13,color:"var(--txs)",lineHeight:1.7}}>"Ini excuses ku chance illa" — Track every day. Build real habits. Connect with people worldwide.</p>
+          </div>
+
+          {/* Form */}
+          <div className="ht-card ht-in" style={{marginBottom:16,borderColor:"rgba(234,88,12,.3)"}}>
+            {step===1?(
+              <div>
+                <div style={{fontSize:11,color:"var(--txm)",fontWeight:700,letterSpacing:.8,textTransform:"uppercase",marginBottom:10}}>Your Name</div>
+                <input className="ht-inp" placeholder="Enter your full name" value={name} autoFocus
+                  onChange={e=>{setName(e.target.value);setErr("");}}
+                  onKeyDown={e=>{if(e.key==="Enter"&&name.trim().length>=2)setStep(2);}}/>
+                {err&&<p style={{fontSize:12,color:"#ef4444",marginTop:6}}>⚠ {err}</p>}
+                <button className="ht-btn pr" style={{width:"100%",justifyContent:"center",marginTop:12}}
+                  onClick={()=>{if(name.trim().length>=2)setStep(2);else setErr("Min 2 characters");}}>
+                  Choose Avatar →
+                </button>
+              </div>
+            ):(
+              <div>
+                <div style={{fontSize:11,color:"var(--txm)",fontWeight:700,letterSpacing:.8,textTransform:"uppercase",marginBottom:10}}>Pick Avatar & Color</div>
+                <div style={{display:"flex",gap:7,flexWrap:"wrap",marginBottom:14}}>
+                  {AVATARS.map(a=>(
+                    <button key={a} onClick={()=>setAvatar(a)}
+                      style={{width:38,height:38,borderRadius:8,fontSize:20,
+                        border:`2px solid ${avatar===a?"#ea580c":"var(--bd)"}`,
+                        background:avatar===a?"rgba(234,88,12,.1)":"var(--bgr)",cursor:"pointer"}}>
+                      {a}
+                    </button>
+                  ))}
+                </div>
+                <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>
+                  {PALETTE.map(c=>(
+                    <div key={c} onClick={()=>setColor(c)}
+                      style={{width:28,height:28,borderRadius:"50%",background:c,cursor:"pointer",
+                        outline:color===c?`3px solid ${c}`:"3px solid transparent",outlineOffset:2}}/>
+                  ))}
+                </div>
+                {/* Preview */}
+                <div style={{display:"flex",alignItems:"center",gap:10,padding:"10px 12px",
+                  background:"var(--bgr)",borderRadius:10,marginBottom:14}}>
+                  <Av user={{avatar,color}} size={34}/>
+                  <div>
+                    <div style={{fontWeight:600,fontSize:14,color:"var(--tx)"}}>{name}</div>
+                    <div style={{fontSize:11,color:"var(--txm)"}}>Preview</div>
+                  </div>
+                </div>
+                <div style={{display:"flex",gap:8}}>
+                  <button className="ht-btn sm" onClick={()=>setStep(1)}>← Back</button>
+                  <button className="ht-btn pr" style={{flex:1,justifyContent:"center"}} onClick={go} disabled={loading}>
+                    {loading?<Spinner/>:"Join Community →"}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Demo accounts */}
+          <div style={{marginTop:4}}>
+            <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:12}}>
+              <div style={{flex:1,height:1,background:"var(--bd)"}}/>
+              <span style={{fontSize:11,color:"var(--txm)",fontWeight:600,letterSpacing:.5}}>DEMO ACCOUNTS</span>
+              <div style={{flex:1,height:1,background:"var(--bd)"}}/>
+            </div>
+            {demos.map(d=>(
+              <div key={d.name} onClick={()=>{setName(d.name);setAvatar(d.avatar);setColor(d.color);setStep(2);setErr("");}}
+                style={{display:"flex",alignItems:"center",gap:12,padding:"11px 14px",marginBottom:8,
+                  background:"var(--bgr)",border:`1.5px solid ${d.badge?"rgba(234,88,12,.35)":"var(--bd)"}`,
+                  borderRadius:12,cursor:"pointer",transition:"all .15s"}}
+                onMouseEnter={e=>e.currentTarget.style.borderColor="#ea580c"}
+                onMouseLeave={e=>e.currentTarget.style.borderColor=d.badge?"rgba(234,88,12,.35)":"var(--bd)"}>
+                <span style={{fontSize:22}}>{d.avatar}</span>
+                <div style={{flex:1}}>
+                  <div style={{display:"flex",alignItems:"center",gap:6}}>
+                    <span style={{fontWeight:600,fontSize:14,color:"var(--tx)"}}>{d.name}</span>
+                    {d.badge&&<span className="ht-badge" style={{background:"rgba(234,88,12,.15)",color:"#ea580c"}}>{d.badge}</span>}
+                  </div>
+                </div>
+                <span style={{fontSize:12,color:"#ea580c",fontWeight:600}}>Use →</span>
+              </div>
+            ))}
+          </div>
+
+          <p style={{fontSize:11,color:"var(--txm)",textAlign:"center",marginTop:16,lineHeight:1.8}}>
+            © 2026 TARAMSYS PVT LTD · Built by Belintan Ben · @sjoshua08
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══ MAIN APP SHELL ══ */
+function MainApp({me,users,feed,likes,habits,mode,toggleMode,logHabit,addHabit,deleteHabit,toggleLike,toast,page,setPage}){
+  const t=todayStr();
+  const doneToday=habits.filter(h=>h.logs?.[t]).length;
+  const totalDays=habits.reduce((s,h)=>s+Object.keys(h.logs||{}).length,0);
+  const bestStreak=habits.length?Math.max(0,...habits.map(h=>calcStreak(h.logs))):0;
+  const liked=likes.likedBy?.includes(me.uid);
+
+  const nav=[
+    {k:"feed",icon:"◎",label:"Feed"},
+    {k:"habits",icon:"◈",label:"Habits"},
+    {k:"discover",icon:"👥",label:"People"},
+    {k:"board",icon:"🏆",label:"Board"},
+    {k:"profile",icon:"👤",label:"Me"},
+  ];
+
+  return (
+    <div style={{display:"flex",flexDirection:"column",height:"100vh",background:"var(--bg)"}}>
+      <Toast msg={toast}/>
+
+      {/* Top bar */}
+      <div style={{padding:"10px 16px",borderBottom:"1px solid var(--bd)",background:"var(--bgc)",
+        display:"flex",alignItems:"center",gap:10,flexShrink:0}}>
+        <div style={{width:26,height:26,borderRadius:7,background:"#ea580c",color:"#fff",
+          display:"flex",alignItems:"center",justifyContent:"center",fontSize:13}}>📋</div>
+        <div className="ht-fd" style={{fontSize:15,fontWeight:700,color:"var(--tx)",letterSpacing:"-.3px"}}>HabiTrack</div>
+        <div style={{display:"flex",alignItems:"center",gap:4}}>
+          <div style={{width:5,height:5,borderRadius:"50%",background:"#22c55e",animation:"htPulse 2s infinite"}}/>
+          <span style={{fontSize:10,color:"var(--txs)"}}>{users.length} members</span>
+        </div>
+        <div style={{marginLeft:"auto",display:"flex",alignItems:"center",gap:7}}>
+          <button onClick={toggleLike}
+            style={{display:"flex",alignItems:"center",gap:5,padding:"5px 12px",borderRadius:999,
+              border:`1.5px solid ${liked?"#ea580c":"var(--bd)"}`,
+              background:liked?"rgba(234,88,12,.1)":"transparent",cursor:"pointer",
+              fontSize:13,fontWeight:600,color:liked?"#ea580c":"var(--txs)",transition:"all .2s",
+              animation:liked?"htHeart .4s ease":""}}>
+            {liked?"❤️":"🤍"} {likes.count}
+          </button>
+          <button onClick={toggleMode} style={{width:30,height:30,borderRadius:"50%",background:"var(--bgr)",
+            border:"1px solid var(--bd)",cursor:"pointer",fontSize:14,display:"flex",
+            alignItems:"center",justifyContent:"center"}}>{mode==="light"?"🌙":"☀️"}</button>
+          <Av user={me} size={26}/>
+        </div>
+      </div>
+
+      {/* Pages */}
+      <div style={{flex:1,overflowY:"auto",WebkitOverflowScrolling:"touch"}}>
+        {page==="feed"    &&<FeedPage feed={feed} users={users} me={me} habits={habits} doneToday={doneToday} totalDays={totalDays} bestStreak={bestStreak} liked={liked} likes={likes} toggleLike={toggleLike} setPage={setPage}/>}
+        {page==="habits"  &&<HabitsPage habits={habits} me={me} t={t} logHabit={logHabit} addHabit={addHabit} deleteHabit={deleteHabit} doneToday={doneToday}/>}
+        {page==="discover"&&<DiscoverPage users={users} me={me}/>}
+        {page==="board"   &&<BoardPage users={users} me={me} habits={habits} totalDays={totalDays} bestStreak={bestStreak}/>}
+        {page==="profile" &&<ProfilePage me={me} habits={habits} feed={feed} totalDays={totalDays} bestStreak={bestStreak} users={users}/>}
+      </div>
+
+      {/* Bottom nav */}
+      <div style={{borderTop:"1px solid var(--bd)",background:"var(--bgb)",backdropFilter:"blur(14px)",
+        WebkitBackdropFilter:"blur(14px)",display:"flex",flexShrink:0,
+        paddingBottom:"env(safe-area-inset-bottom,0px)"}}>
+        {nav.map(({k,icon,label})=>(
+          <button key={k} onClick={()=>setPage(k)} className={`ht-tab${page===k?" ac":""}`}>
+            <span style={{fontSize:20,lineHeight:1}}>{icon}</span>
+            <span style={{fontSize:9,letterSpacing:.2}}>{label}</span>
+            {page===k&&<span style={{width:4,height:4,borderRadius:"50%",background:"#ea580c"}}/>}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ══ FEED PAGE ══ */
+function FeedPage({feed,users,me,habits,doneToday,totalDays,bestStreak,liked,likes,toggleLike,setPage}){
+  return (
+    <div style={{padding:"14px 16px"}}>
+      {/* Like bar */}
+      <div style={{background:"linear-gradient(135deg,rgba(234,88,12,.1),transparent)",
+        border:"1px solid rgba(234,88,12,.25)",borderRadius:14,padding:"14px 16px",marginBottom:16,
+        display:"flex",alignItems:"center",justifyContent:"space-between",flexWrap:"wrap",gap:10}}>
+        <div style={{minWidth:0}}>
+          <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:4,flexWrap:"wrap"}}>
+            <span style={{fontSize:16}}>👑</span>
+            <span className="ht-fd" style={{fontSize:14,fontWeight:700,color:"var(--tx)"}}>Belintan Ben's HabiTrack</span>
+            <span className="ht-badge" style={{background:"rgba(234,88,12,.15)",color:"#ea580c"}}>@sjoshua08</span>
+          </div>
+          <p style={{fontSize:11,color:"var(--txm)"}}>TARAMSYS PVT LTD · "Ini excuses ku chance illa"</p>
+        </div>
+        <div style={{display:"flex",alignItems:"center",gap:12,flexShrink:0}}>
+          <div style={{textAlign:"center"}}>
+            <div className="ht-fd" style={{fontSize:30,fontWeight:800,color:liked?"#ea580c":"var(--tx)",lineHeight:1,transition:"color .3s"}}>{likes.count}</div>
+            <div style={{fontSize:9,color:"var(--txm)",fontWeight:700,letterSpacing:.8}}>LIKES</div>
+          </div>
+          <button onClick={toggleLike}
+            style={{width:44,height:44,borderRadius:"50%",border:`2px solid ${liked?"#ea580c":"var(--bd)"}`,
+              background:liked?"rgba(234,88,12,.12)":"var(--bgr)",fontSize:20,cursor:"pointer",
+              display:"flex",alignItems:"center",justifyContent:"center",transition:"all .2s",
+              boxShadow:liked?"0 0 0 4px rgba(234,88,12,.15)":"none"}}>
+            {liked?"❤️":"🤍"}
+          </button>
+        </div>
+      </div>
+
+      {/* Stats */}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:10,marginBottom:16}}>
+        {[{l:"Today",v:`${doneToday}/${habits.length}`,c:"#ea580c"},
+          {l:"Streak",v:`${bestStreak}🔥`,c:"#f59e0b"},
+          {l:"Days",v:totalDays,c:"#16a34a"}].map(s=>(
+          <div key={s.l} style={{background:"var(--bgr)",borderRadius:10,padding:"11px 12px"}}>
+            <div className="ht-fd" style={{fontSize:22,fontWeight:700,color:s.c,lineHeight:1}}>{s.v}</div>
+            <div style={{fontSize:9,color:"var(--txm)",marginTop:3,fontWeight:700,letterSpacing:.4,textTransform:"uppercase"}}>{s.l}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Feed header */}
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
+        <div style={{fontSize:11,color:"var(--txm)",fontWeight:700,letterSpacing:.5,textTransform:"uppercase"}}>◎ Activity Feed</div>
+        <div style={{display:"flex",alignItems:"center",gap:4}}>
+          <div style={{width:5,height:5,borderRadius:"50%",background:"#22c55e",animation:"htPulse 2s infinite"}}/>
+          <span style={{fontSize:10,color:"var(--txs)"}}>Live</span>
+        </div>
+      </div>
+
+      {feed.length===0
+        ?<div style={{textAlign:"center",padding:"32px",color:"var(--txm)",fontSize:13}}>
+           No activity yet. Log a habit to start the feed!
+         </div>
+        :feed.map((item,i)=>{
+          const color=item.color||"#ea580c";
+          const actionStr=item.action==="completed"
+            ?`completed ${item.icon||""} ${item.habit}`
+            :item.action==="joined"?"joined the community 🌍"
+            :`added habit ${item.icon||""} ${item.habit||""}`;
+          return (
+            <div key={item.id||i} className="ht-slide"
+              style={{display:"flex",alignItems:"flex-start",gap:10,padding:"10px 0",
+                borderBottom:"1px solid var(--bd)",animationDelay:`${i*.03}s`}}>
+              <div className="ht-av" style={{width:34,height:34,background:color+"22",
+                border:`2px solid ${color}55`,fontSize:16,flexShrink:0}}>{item.avatar||"👤"}</div>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:13,color:"var(--tx)",lineHeight:1.5}}>
+                  <span style={{fontWeight:600}}>{item.name}</span>{" "}
+                  <span style={{color:"var(--txs)"}}>{actionStr}</span>
+                </div>
+                {item.streak>1&&<span className="ht-badge" style={{background:"rgba(245,158,11,.12)",color:"#f59e0b",marginTop:3,display:"inline-flex"}}>{`🔥 ${item.streak} streak`}</span>}
+              </div>
+              <div style={{fontSize:10,color:"var(--txm)",flexShrink:0,paddingTop:2}}>{timeAgo(item.ts||new Date().toISOString())}</div>
+            </div>
+          );
+        })
+      }
+    </div>
+  );
+}
+
+/* ══ HABITS PAGE ══ */
+function HabitsPage({habits,me,t,logHabit,addHabit,deleteHabit,doneToday}){
+  const [showAdd,setShowAdd]=useState(false);
+  const [selSug,setSelSug]=useState(null);
+  const [customName,setName]=useState("");
+  const [selIcon,setIcon]=useState("🎯");
+  const [selColor,setColor]=useState(me.color);
+  const [selTab,setSelTab]=useState("suggested");
+  const [calHabit,setCalHabit]=useState(null);
+
+  const save=()=>{
+    const n=customName.trim()||selSug?.name;
+    if(!n)return;
+    addHabit(n,selIcon,selColor);
+    setShowAdd(false);setSelSug(null);setName("");setColor(me.color);
+  };
+
+  return (
+    <div style={{padding:"14px 16px"}}>
+      <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14}}>
+        <div>
+          <div className="ht-fd" style={{fontSize:21,fontWeight:700,color:"var(--tx)",letterSpacing:-.5}}>My Habits</div>
+          <div style={{fontSize:12,color:"var(--txm)",marginTop:2}}>{habits.length} habits · {doneToday} done today</div>
+        </div>
+        <button className="ht-btn sm pr" onClick={()=>setShowAdd(v=>!v)}>+ Add</button>
+      </div>
+
+      {/* Calendar modal */}
+      {calHabit&&(
+        <div style={{position:"fixed",inset:0,background:"rgba(0,0,0,.6)",zIndex:100,
+          display:"flex",alignItems:"center",justifyContent:"center",padding:16}}
+          onClick={()=>setCalHabit(null)}>
+          <div className="ht-card ht-in" style={{width:"100%",maxWidth:540,maxHeight:"80vh",overflowY:"auto"}}
+            onClick={e=>e.stopPropagation()}>
+            <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:14}}>
+              <div className="ht-fd" style={{fontSize:15,fontWeight:700,color:"var(--tx)"}}>{calHabit.name} · {YEAR}</div>
+              <button onClick={()=>setCalHabit(null)} style={{width:28,height:28,borderRadius:"50%",
+                background:"var(--bgr)",border:"1px solid var(--bd)",cursor:"pointer",fontSize:14,
+                display:"flex",alignItems:"center",justifyContent:"center",color:"var(--txm)"}}>✕</button>
+            </div>
+            <div style={{overflowX:"auto",WebkitOverflowScrolling:"touch"}}>
+              <div style={{minWidth:380}}>
+                <div style={{display:"grid",gridTemplateColumns:"28px repeat(31,12px)",gap:2,marginBottom:4}}>
+                  <div/>
+                  {Array.from({length:31},(_,i)=><div key={i} style={{fontSize:7,color:"var(--txm)",textAlign:"center",fontWeight:700}}>{i+1}</div>)}
+                </div>
+                {MONTHS.map((mon,mi)=>(
+                  <div key={mon} style={{display:"grid",gridTemplateColumns:"28px repeat(31,12px)",gap:2,marginBottom:2}}>
+                    <div style={{fontSize:7,color:"var(--txm)",fontWeight:700,display:"flex",alignItems:"center"}}>{mon}</div>
+                    {Array.from({length:31},(_,di)=>{
+                      const valid=di<MDAYS[mi];
+                      const key=`${YEAR}-${String(mi+1).padStart(2,"0")}-${String(di+1).padStart(2,"0")}`;
+                      const done=calHabit.logs?.[key];
+                      const isToday=key===todayStr();
+                      return <div key={di} style={{width:12,height:12,borderRadius:2,cursor:valid?"pointer":"default",
+                        background:!valid?"transparent":done?calHabit.color:"var(--bgr)",
+                        border:valid?(isToday?`2px solid ${calHabit.color}`:"1px solid var(--bd)"):"none"}}/>;
+                    })}
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div style={{display:"flex",gap:10,marginTop:10,fontSize:11,color:"var(--txm)"}}>
+              <span style={{display:"flex",alignItems:"center",gap:4}}><span style={{width:9,height:9,borderRadius:2,background:calHabit.color,display:"inline-block"}}/>Logged</span>
+              <span style={{display:"flex",alignItems:"center",gap:4}}><span style={{width:9,height:9,borderRadius:2,background:"var(--bgr)",border:"1px solid var(--bd)",display:"inline-block"}}/>Missed</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add form */}
+      {showAdd&&(
+        <div className="ht-card ht-in" style={{marginBottom:14,borderColor:"rgba(234,88,12,.35)"}}>
+          <div style={{display:"flex",background:"var(--bgr)",borderRadius:999,padding:3,marginBottom:12,gap:3}}>
+            {["suggested","custom"].map(t2=>(
+              <button key={t2} onClick={()=>setSelTab(t2)}
+                style={{flex:1,padding:"7px",borderRadius:999,border:"none",
+                  background:selTab===t2?"var(--bgc)":"transparent",
+                  color:selTab===t2?"var(--tx)":"var(--txm)",fontSize:12,fontWeight:500,cursor:"pointer"}}>
+                {t2==="suggested"?"💡 Suggested":"✏️ Custom"}
+              </button>
+            ))}
+          </div>
+          {selTab==="suggested"?(
+            <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:12}}>
+              {SUGGEST.map(s=>(
+                <button key={s.name} onClick={()=>{setSelSug(s);setName(s.name);setIcon(s.icon);}}
+                  style={{padding:"5px 10px",borderRadius:999,fontSize:12,cursor:"pointer",
+                    border:`1.5px solid ${selSug?.name===s.name?"#ea580c":"var(--bd)"}`,
+                    background:selSug?.name===s.name?"rgba(234,88,12,.1)":"transparent",
+                    color:"var(--tx)",display:"flex",alignItems:"center",gap:4}}>
+                  {s.icon} {s.name}
+                </button>
+              ))}
+            </div>
+          ):(
+            <div>
+              <input className="ht-inp" placeholder="Habit name" value={customName}
+                onChange={e=>setName(e.target.value)} autoFocus style={{marginBottom:10}}/>
+              <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}}>
+                {EMOJIS.map(em=>(
+                  <button key={em} onClick={()=>setIcon(em)}
+                    style={{width:32,height:32,borderRadius:7,fontSize:17,
+                      border:`2px solid ${selIcon===em?"#ea580c":"var(--bd)"}`,
+                      background:"var(--bgr)",cursor:"pointer"}}>{em}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:12}}>
+            {PALETTE.map(c=>(
+              <div key={c} onClick={()=>setColor(c)}
+                style={{width:24,height:24,borderRadius:"50%",background:c,cursor:"pointer",
+                  outline:selColor===c?`3px solid ${c}`:"3px solid transparent",outlineOffset:2}}/>
+            ))}
+          </div>
+          <div style={{display:"flex",gap:8}}>
+            <button className="ht-btn sm" onClick={()=>{setShowAdd(false);setSelSug(null);}}>Cancel</button>
+            <button className="ht-btn sm pr" style={{flex:1,justifyContent:"center"}} onClick={save}>Add Habit</button>
+          </div>
+        </div>
+      )}
+
+      {habits.length===0
+        ?<div style={{textAlign:"center",padding:"48px 20px"}}>
+           <div style={{fontSize:44,marginBottom:12}}>📋</div>
+           <div className="ht-fd" style={{fontSize:18,fontWeight:700,color:"var(--tx)",marginBottom:8}}>No habits yet</div>
+           <p style={{color:"var(--txs)",marginBottom:16,fontSize:14}}>Start your discipline journey</p>
+           <button className="ht-btn pr" onClick={()=>setShowAdd(true)}>+ Create First Habit</button>
+         </div>
+        :habits.map((hab,i)=>{
+          const done=hab.logs?.[t];
+          const streak=calcStreak(hab.logs);
+          const days=Object.keys(hab.logs||{}).length;
+          return (
+            <div key={hab.id} className="ht-card"
+              style={{marginBottom:10,borderLeft:`3px solid ${hab.color}`,
+                animation:`htUp .3s ease ${i*.05}s both`,
+                background:done?`linear-gradient(135deg,${hab.color}08,var(--bgc))`:"var(--bgc)"}}>
+              <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
+                <span style={{fontSize:19}}>{hab.icon||"🎯"}</span>
+                <span style={{flex:1,fontSize:14,fontWeight:600,color:"var(--tx)"}}>{hab.name}</span>
+                <div style={{display:"flex",gap:6,alignItems:"center",flexShrink:0}}>
+                  <button className="ht-btn sm" onClick={()=>logHabit(hab)}
+                    style={{minWidth:66,justifyContent:"center",
+                      background:done?"var(--bgr)":"#ea580c",
+                      borderColor:done?"var(--bd)":"#ea580c",
+                      color:done?"var(--tx)":"#fff"}}>
+                    {done?"✓ Done":"Log"}
+                  </button>
+                  <button onClick={()=>setCalHabit(hab)}
+                    style={{background:"none",border:"1px solid var(--bd)",color:"var(--txm)",
+                      borderRadius:6,cursor:"pointer",padding:"5px 8px",fontSize:10}}>365</button>
+                  <button onClick={()=>deleteHabit(hab.id)}
+                    style={{background:"none",border:"none",color:"var(--txm)",cursor:"pointer",fontSize:14,padding:3}}
+                    onMouseEnter={e=>e.currentTarget.style.color="#ef4444"}
+                    onMouseLeave={e=>e.currentTarget.style.color="var(--txm)"}>✕</button>
+                </div>
+              </div>
+              <div style={{display:"flex",gap:18}}>
+                {[{l:"Days",v:days},{l:"Streak",v:`${streak}🔥`},{l:"Today",v:done?"✓":"—"}].map(s=>(
+                  <div key={s.l}>
+                    <div style={{fontSize:17,fontWeight:700,color:s.l==="Today"&&done?"#16a34a":hab.color}}>{s.v}</div>
+                    <div style={{fontSize:9,color:"var(--txm)",marginTop:1,fontWeight:700,letterSpacing:.3,textTransform:"uppercase"}}>{s.l}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })
+      }
+    </div>
+  );
+}
+
+/* ══ DISCOVER PAGE ══ */
+function DiscoverPage({users,me}){
+  return (
+    <div style={{padding:"14px 16px"}}>
+      <div className="ht-fd" style={{fontSize:21,fontWeight:700,color:"var(--tx)",letterSpacing:-.5,marginBottom:4}}>Community</div>
+      <p style={{fontSize:12,color:"var(--txm)",marginBottom:16}}>{users.length} members · new sign-ups appear here</p>
+      {users.map((u,i)=>{
+        const isMe=u.uid===me.uid;
+        return (
+          <div key={u.uid} className="ht-card"
+            style={{marginBottom:10,animation:`htUp .35s ease ${i*.06}s both`,
+              borderColor:u.isOwner?"rgba(234,88,12,.5)":isMe?"rgba(234,88,12,.25)":"var(--bd)"}}>
+            <div style={{display:"flex",alignItems:"center",gap:12}}>
+              <Av user={u} size={44}/>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
+                  <span style={{fontWeight:700,fontSize:14,color:"var(--tx)"}}>{u.name}</span>
+                  {u.isOwner&&<span className="ht-badge" style={{background:"rgba(234,88,12,.15)",color:"#ea580c"}}>👑 Owner</span>}
+                  {isMe&&<span className="ht-badge" style={{background:"var(--bgr)",color:"var(--txm)"}}>You</span>}
+                </div>
+                <div style={{fontSize:10,color:"var(--txm)",marginTop:2,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{u.uid}</div>
+                <div style={{fontSize:10,color:"var(--txm)"}}>Joined {u.createdAt}</div>
+              </div>
+            </div>
+            {u.bio&&<div style={{fontSize:12,color:"var(--txs)",marginTop:8,fontStyle:"italic",
+              borderLeft:`2px solid ${u.color}55`,paddingLeft:8,lineHeight:1.6}}>"{u.bio}"</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ══ LEADERBOARD PAGE ══ */
+function BoardPage({users,me,habits,totalDays,bestStreak}){
+  const top=[
+    {rank:1,name:"Belintan Ben",avatar:"🏆",color:"#ea580c",stat:"4 habits · 28 days",badge:"👑",score:28},
+    {rank:2,name:"Arjun Sharma",avatar:"🌟",color:"#6366f1",stat:"2 habits · 18 days",badge:"",score:18},
+    {rank:3,name:"Priya Nair",avatar:"🚀",color:"#f59e0b",stat:"3 habits · 14 days",badge:"",score:14},
+  ];
+  return (
+    <div style={{padding:"14px 16px"}}>
+      <div className="ht-fd" style={{fontSize:21,fontWeight:700,color:"var(--tx)",letterSpacing:-.5,marginBottom:4}}>Leaderboard</div>
+      <p style={{fontSize:12,color:"var(--txm)",marginBottom:16}}>Global rankings by consistency</p>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(2,1fr)",gap:10,marginBottom:16}}>
+        {[{l:"Members",v:users.length,c:"#ea580c",sub:"worldwide"},
+          {l:"My Days",v:totalDays,c:"#16a34a",sub:"logged"},
+          {l:"My Streak",v:`${bestStreak}🔥`,c:"#f59e0b",sub:"days best"},
+          {l:"My Habits",v:habits.length,c:"#6366f1",sub:"tracking"}].map(s=>(
+          <div key={s.l} style={{background:"var(--bgr)",borderRadius:10,padding:"12px 14px"}}>
+            <div className="ht-fd" style={{fontSize:24,fontWeight:700,color:s.c,lineHeight:1}}>{s.v}</div>
+            <div style={{fontSize:12,fontWeight:500,color:"var(--tx)",marginTop:3}}>{s.l}</div>
+            <div style={{fontSize:10,color:"var(--txm)"}}>{s.sub}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{fontSize:11,color:"var(--txm)",fontWeight:700,letterSpacing:.5,textTransform:"uppercase",marginBottom:10}}>🏆 Top Members</div>
+      {top.map((r,i)=>(
+        <div key={r.rank} className="ht-card"
+          style={{marginBottom:8,borderLeft:`3px solid ${r.color}`,animation:`htUp .3s ease ${i*.08}s both`}}>
+          <div style={{display:"flex",alignItems:"center",gap:12}}>
+            <div className="ht-fd" style={{fontSize:22,fontWeight:800,color:"var(--txm)",width:26}}>#{r.rank}</div>
+            <Av user={r} size={40}/>
+            <div style={{flex:1}}>
+              <div style={{display:"flex",alignItems:"center",gap:6}}>
+                <span style={{fontWeight:700,fontSize:14,color:"var(--tx)"}}>{r.name}</span>
+                {r.badge&&<span className="ht-badge" style={{background:"rgba(234,88,12,.12)",color:"#ea580c",fontSize:9}}>{r.badge}</span>}
+              </div>
+              <div style={{fontSize:11,color:"var(--txm)",marginTop:1}}>{r.stat}</div>
+            </div>
+            <div style={{width:56}}>
+              <div style={{width:"100%",height:5,background:"var(--bgr)",borderRadius:999,overflow:"hidden"}}>
+                <div style={{height:"100%",width:`${Math.round(r.score/28*100)}%`,background:r.color,borderRadius:999}}/>
+              </div>
+              <div style={{fontSize:10,color:"var(--txm)",marginTop:2,textAlign:"right"}}>{r.score}d</div>
+            </div>
+          </div>
+        </div>
+      ))}
+      <div className="ht-card" style={{marginTop:16,borderColor:"rgba(234,88,12,.2)",background:"rgba(234,88,12,.03)"}}>
+        <div className="ht-fd" style={{fontSize:13,fontWeight:700,color:"var(--tx)",marginBottom:8}}>🚀 Share &amp; Grow</div>
+        <p style={{fontSize:12,color:"var(--txs)",lineHeight:1.7}}>Share this link with friends and watch them appear in the community list instantly. Every member makes the board bigger. "Ini excuses ku chance illa" — no more excuses, just discipline.</p>
+        <div style={{marginTop:10,display:"flex",gap:6,flexWrap:"wrap"}}>
+          {["Deploy daily","Ship one thing","Help someone","Build in public","Stay consistent"].map(tag=>(
+            <span key={tag} className="ht-badge" style={{background:"rgba(234,88,12,.1)",color:"#ea580c"}}>{tag}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ══ PROFILE PAGE ══ */
+function ProfilePage({me,habits,feed,totalDays,bestStreak,users}){
+  const myFeed=feed.filter(f=>f.uid===me.uid);
+  const isOwner=users.find(u=>u.uid===me.uid)?.isOwner;
+  return (
+    <div style={{padding:"14px 16px"}}>
+      <div className="ht-fd" style={{fontSize:21,fontWeight:700,color:"var(--tx)",letterSpacing:-.5,marginBottom:14}}>My Profile</div>
+      <div style={{background:`linear-gradient(135deg,${me.color}10,var(--bgc))`,
+        border:`1.5px solid ${me.color}44`,borderRadius:14,padding:"16px",marginBottom:14,position:"relative",overflow:"hidden"}}>
+        <div style={{position:"absolute",right:-10,top:-10,fontSize:70,opacity:.05,userSelect:"none"}}>{me.avatar}</div>
+        <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:14,flexWrap:"wrap"}}>
+          <Av user={me} size={58}/>
+          <div>
+            <div style={{display:"flex",alignItems:"center",gap:7,flexWrap:"wrap"}}>
+              <span className="ht-fd" style={{fontSize:20,fontWeight:700,color:"var(--tx)",letterSpacing:-.5}}>{me.name}</span>
+              {isOwner&&<span className="ht-badge" style={{background:"rgba(234,88,12,.15)",color:"#ea580c"}}>👑 Owner</span>}
+            </div>
+            <span className="ht-badge" style={{background:"rgba(234,88,12,.1)",color:"#ea580c",marginTop:5,display:"inline-block"}}>{me.uid}</span>
+            <div style={{fontSize:11,color:"var(--txm)",marginTop:5}}>Joined {me.createdAt}</div>
+          </div>
+        </div>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8}}>
+          {[{l:"Habits",v:habits.length,c:me.color},{l:"Days",v:totalDays,c:"#16a34a"},{l:"Streak",v:`${bestStreak}🔥`,c:"#f59e0b"}].map(s=>(
+            <div key={s.l} style={{background:"var(--bgc)",borderRadius:8,padding:"9px 10px",boxShadow:"0 1px 4px rgba(0,0,0,.06)"}}>
+              <div className="ht-fd" style={{fontSize:20,fontWeight:700,color:s.c,lineHeight:1}}>{s.v}</div>
+              <div style={{fontSize:9,color:"var(--txm)",marginTop:3,fontWeight:700,letterSpacing:.3,textTransform:"uppercase"}}>{s.l}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      {myFeed.length>0&&(
+        <div className="ht-card">
+          <div style={{fontSize:11,color:"var(--txm)",fontWeight:700,letterSpacing:.5,textTransform:"uppercase",marginBottom:10}}>My Recent Activity</div>
+          {myFeed.slice(0,6).map((item,i)=>(
+            <div key={item.id||i} style={{display:"flex",alignItems:"center",gap:10,padding:"8px 0",borderBottom:"1px solid var(--bd)",fontSize:13}}>
+              <span style={{fontSize:15}}>{item.icon||"◎"}</span>
+              <span style={{flex:1,color:"var(--txs)"}}>{item.action==="completed"?`Completed ${item.habit}`:item.action==="joined"?"Joined community":`Added: ${item.habit||""}`}</span>
+              <span style={{fontSize:10,color:"var(--txm)",flexShrink:0}}>{timeAgo(item.ts||new Date().toISOString())}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      <div style={{marginTop:14,textAlign:"center",fontSize:11,color:"var(--txm)",lineHeight:2}}>
+        HabiTrack Global · Built by Belintan Ben · @sjoshua08<br/>
+        TARAMSYS PVT LTD · © 2026 · "Ini excuses ku chance illa"
+      </div>
+    </div>
+  );
+}
+
+/* ══ ROOT APP ══ */
+function App(){
+  const [screen,setScreen]=useState("loading");
+  const [me,setMe]=useState(null);
+  const [users,setUsers]=useState([]);
+  const [feed,setFeed]=useState([]);
+  const [likes,setLikes]=useState({count:12,likedBy:[]});
+  const [habits,setHabits]=useState([]);
+  const [page,setPage]=useState("feed");
+  const [toast,setToast]=useState("");
+  const [mode,setMode]=useState(()=>localStorage.getItem("ht_mode")||"light");
+
+  const notify=msg=>{setToast(msg);setTimeout(()=>setToast(""),3000);};
+  const toggleMode=()=>setMode(m=>{const n=m==="light"?"dark":"light";localStorage.setItem("ht_mode",n);applyTheme(n);return n;});
+
+  const refresh=useCallback(()=>{
+    setUsers(getUsers());setFeed(getFeed());setLikes(getLikes());
+  },[]);
+
+  useEffect(()=>{
+    applyTheme(mode);
+    // Seed Belintan Ben
+    let u=getUsers();
+    if(!u.find(x=>x.uid===OWNER.uid)){
+      u=[OWNER,...u];
+      saveUsers(u);
+      addFeed({id:Date.now(),uid:OWNER.uid,name:OWNER.name,avatar:OWNER.avatar,color:OWNER.color,action:"joined",ts:OWNER.createdAt});
+      const h=[
+        {id:1,name:"Morning Prayer",icon:"🙏",color:"#ea580c",logs:{[todayStr()]:1}},
+        {id:2,name:"Workout / Gym",icon:"💪",color:"#f59e0b",logs:{[todayStr()]:1}},
+        {id:3,name:"Read 30 Minutes",icon:"📚",color:"#16a34a",logs:{}},
+        {id:4,name:"No Phone After 10pm",icon:"📵",color:"#8b5cf6",logs:{}},
+      ];
+      saveMyHabits(OWNER.uid,h);
+    }
+    const sess=getSession();
+    if(sess&&u.find(x=>x.uid===sess.uid)){
+      const h=getMyHabits(sess.uid);
+      setMe(sess);setHabits(h);refresh();setScreen("app");
+    }else{setUsers(u);setScreen("join");}
+  },[]);
+
+  useEffect(()=>{
+    if(screen!=="app")return;
+    const iv=setInterval(refresh,6000);
+    return()=>clearInterval(iv);
+  },[screen,refresh]);
+
+  const join=(name,avatar,color)=>{
+    let u=getUsers();
+    if(u.find(x=>x.name.toLowerCase()===name.toLowerCase())){notify("Name taken — try another!");return;}
+    const user={uid:mkUID(name),name,avatar,color,bio:"",createdAt:todayStr(),isOwner:false};
+    u=[...u,user];saveUsers(u);saveSession(user);
+    addFeed({id:Date.now(),uid:user.uid,name,avatar,color,action:"joined",ts:tsNow()});
+    setMe(user);setHabits([]);refresh();setScreen("app");
+    notify(`Welcome, ${name}! 🎉 You're in the community!`);
+  };
+
+  const logHabit=(hab)=>{
+    const t=todayStr();const done=hab.logs?.[t];
+    const newH=habits.map(h=>h.id!==hab.id?h:{
+      ...h,logs:done?Object.fromEntries(Object.entries(h.logs).filter(([k])=>k!==t)):{...h.logs,[t]:1}
+    });
+    setHabits(newH);saveMyHabits(me.uid,newH);
+    if(!done){
+      const streak=calcStreak({...hab.logs,[t]:1});
+      addFeed({id:Date.now(),uid:me.uid,name:me.name,avatar:me.avatar,color:me.color,
+        action:"completed",habit:hab.name,icon:hab.icon,streak,ts:tsNow()});
+      refresh();notify(`${hab.icon||"◎"} ${hab.name} logged!${streak>1?` 🔥 ${streak} day streak`:" Great work!"}`);
+    }else notify("Unchecked.");
+  };
+
+  const addHabit=(name,icon,color)=>{
+    const h=[...habits,{id:Date.now(),name,icon,color,logs:{}}];
+    setHabits(h);saveMyHabits(me.uid,h);
+    addFeed({id:Date.now(),uid:me.uid,name:me.name,avatar:me.avatar,color:me.color,
+      action:"added habit",habit:name,icon,ts:tsNow()});
+    refresh();notify(`"${name}" added!`);
+  };
+
+  const deleteHabit=(id)=>{
+    if(!confirm("Delete this habit?"))return;
+    const h=habits.filter(x=>x.id!==id);
+    setHabits(h);saveMyHabits(me.uid,h);
+  };
+
+  const toggleLike=()=>{
+    if(!me)return;
+    const was=likes.likedBy?.includes(me.uid);
+    const nl={count:was?likes.count-1:likes.count+1,
+      likedBy:was?likes.likedBy.filter(x=>x!==me.uid):[...(likes.likedBy||[]),me.uid]};
+    setLikes(nl);saveLikes(nl);
+    if(!was)notify("Thanks for liking HabiTrack! ❤️");
+  };
+
+  if(screen==="loading")return(
+    <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",
+      flexDirection:"column",gap:12,background:"#fdf8f5"}}>
+      <div style={{width:20,height:20,border:"2px solid rgba(234,88,12,.25)",borderTopColor:"#ea580c",
+        borderRadius:"50%",animation:"htSpin .7s linear infinite"}}/>
+      <div style={{fontSize:13,color:"#b8957e"}}>Loading HabiTrack…</div>
+    </div>
+  );
+
+  if(screen==="join")return <JoinScreen onJoin={join} users={users} mode={mode} toggleMode={toggleMode}/>;
+
+  return <MainApp me={me} users={users} feed={feed} likes={likes} habits={habits}
+    mode={mode} toggleMode={toggleMode} logHabit={logHabit} addHabit={addHabit}
+    deleteHabit={deleteHabit} toggleLike={toggleLike} toast={toast} page={page} setPage={setPage}/>;
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
