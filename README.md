@@ -2,7 +2,7 @@
 
 > *"Ini excuses ku chance illa"* — Track every day, build real habits, and join a global community.
 
-Built by **Belintan Ben** ([@sjoshua08](https://github.com/belintan07)) · TARAMSYS PVT LTD
+Built by **Belintan Ben** ((https://github.com/belintan07)) · TARAMSYS PVT LTD
 
 ---
 
