@@ -97,7 +97,7 @@ export default function JoinScreen({ onJoin, users, mode, toggleMode }) {
         <div style={{ width: "100%", maxWidth: 400 }}>
           <div className="ht-up" style={{ marginBottom: 22 }}>
             <div style={{ fontSize: 11, color: "var(--txm)", fontWeight: 600, letterSpacing: 1, textTransform: "uppercase", marginBottom: 8 }}>
-              👑 Built by BELINTAN BEN · @sjoshua08
+              👑 Built by BELINTAN B. · @d_freakyy_boy
             </div>
             <h1 className="ht-fd" style={{ fontSize: "clamp(30px, 8vw, 48px)", fontWeight: 800, color: "var(--tx)", lineHeight: 1.05, letterSpacing: -2, marginBottom: 10 }}>
               Join the world's<br />
@@ -260,7 +260,7 @@ export default function JoinScreen({ onJoin, users, mode, toggleMode }) {
           </div>
 
           <p style={{ fontSize: 11, color: "var(--txm)", textAlign: "center", marginTop: 16, lineHeight: 1.8 }}>
-            © 2026 TARAMSYS PVT LTD · Built by Belintan Ben · @sjoshua08
+            © 2026 TICFIBER · Studio · Built by Belintan B. · @d_freakyy_boy
           </p>
         </div>
       </div>

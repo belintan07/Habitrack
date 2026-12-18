@@ -97,8 +97,8 @@ export default function ProfilePage({ me, habits, feed, totalDays, bestStreak, u
       )}
 
       <div style={{ marginTop: 14, textAlign: "center", fontSize: 11, color: "var(--txm)", lineHeight: 2 }}>
-        HabiTrack Global · Built by Belintan Ben · @sjoshua08<br />
-        TARAMSYS PVT LTD · © 2026 · "Ini excuses ku chance illa"
+        Fitness and Habitrackzz · Built by Belintan B. · @d_freakyy_boy<br />
+        BLN-2026-001 · TICFIBER · Studio · Tuticorin, IN · © 2026
       </div>
     </div>
   );

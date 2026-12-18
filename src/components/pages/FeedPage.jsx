@@ -35,11 +35,11 @@ export default function FeedPage({
               Fitness and Habitrackzz
             </span>
             <span className="ht-badge" style={{ background: "rgba(234, 88, 12, .15)", color: "#ea580c" }}>
-              @sjoshua08
+              @d_freakyy_boy
             </span>
           </div>
           <p style={{ fontSize: 11, color: "var(--txm)" }}>
-            TARAMSYS PVT LTD · "Ini excuses ku chance illa"
+            TICFIBER · Studio · Tuticorin, IN · "Ini excuses ku chance illa"
           </p>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>

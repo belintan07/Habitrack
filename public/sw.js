@@ -1,11 +1,12 @@
-const CACHE_NAME = "habitrackzz-v3";
+const CACHE_NAME = "habitrackzz-v4";
 const APP_SHELL = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./icon.svg",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./images/belintan-profile.webp"
 ];
 
 self.addEventListener("install", (event) => {

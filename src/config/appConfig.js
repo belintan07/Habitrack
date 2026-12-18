@@ -6,9 +6,10 @@ export const APP_CONFIG = {
     tagline: "Discipline, Workouts & Action-Taking AI Agents",
     motto: "Ini excuses ku chance illa",
     urlLabel: "app.habitrackzz.io",
-    creator: "Belintan Ben",
-    handle: "@sjoshua08",
-    org: "TARAMSYS PVT LTD",
+    creator: "Belintan B.",
+    handle: "@d_freakyy_boy",
+    org: "TICFIBER · Studio",
+    location: "Tuticorin, IN",
     year: 2026
   },
 
@@ -233,11 +234,11 @@ export const APP_CONFIG = {
       eyebrow: "About",
       title: "Built for daily execution, not just intention.",
       summary:
-        "Fitness and Habitrackzz brings micro-habit discipline, strength logging, and hands-on AI agent automation into one offline-ready app created by Belintan Ben at TARAMSYS PVT LTD.",
+        "Fitness and Habitrackzz brings micro-habit discipline, strength logging, and hands-on AI agent automation into one offline-ready app created by Belintan B. (TICFIBER Java Backend Team · BBA & MBA).",
       items: [
-        { label: "Mission", value: "Replace scattered notes with one fast, consistent daily cockpit." },
-        { label: "Learning Lab", value: "Pairs with the NDMIT Certification Workshop led by Surabhi Srivastava." },
-        { label: "Philosophy", value: "\"Ini excuses ku chance illa\" — measurable actions every single day." }
+        { label: "Profile", value: "Belintan B. · BLN-2026-001 · Tuticorin, IN" },
+        { label: "Experience", value: "Technical Support — Java Backend Team, TICFIBER (May 2025 – Present)" },
+        { label: "Education", value: "MBA, Alagappa University (2024–2026) · BBA, Kamaraj College (2023)" }
       ]
     },
     services: {
@@ -255,10 +256,10 @@ export const APP_CONFIG = {
       eyebrow: "Contact",
       title: "Ready to build your app or AI agent?",
       summary:
-        "Share your fitness product, portfolio upgrade, or AI agent idea below. Messages are saved locally inside this offline demo so you can preview the complete flow.",
+        "Share your fitness product, e-commerce storefront, or AI agent idea below. Messages are saved locally inside this offline demo so you can preview the complete flow.",
       items: [
-        { label: "Creator", value: "Belintan B. · @sjoshua08" },
-        { label: "Organization", value: "TARAMSYS PVT LTD" },
+        { label: "Creator", value: "Belintan B. · @d_freakyy_boy" },
+        { label: "Organization", value: "TICFIBER · Studio · Tuticorin, IN" },
         { label: "Workshop", value: "Surabhi Srivastava · Data Science Trainer, NDMIT" }
       ]
     }
@@ -268,51 +269,94 @@ export const APP_CONFIG = {
     url: "https://portfolio-kappa-ivory-81.vercel.app/",
     title: "Belintan B. — Corporate Websites, Digital Marketing & Business Portals",
     displayName: "Belintan B.",
-    employeeId: "HBT-BEL-00001",
-    organization: "TARAMSYS PVT LTD",
-    location: "Chennai, Tamil Nadu, India",
+    subtitle: "Corporate Websites, Digital Marketing & Business Portals",
+    employeeId: "BLN-2026-001",
+    status: "Active · Open",
+    organization: "TICFIBER · Studio",
+    organizationUrl: "https://ticfiber.com",
+    education: "BBA · MBA",
+    location: "Tuticorin, IN",
+    fullLocation: "Tuticorin, Tamil Nadu, India",
     delivery: "Global Delivery",
+    instagramHandle: "@d_freakyy_boy",
+    avatarImage: "./images/belintan-profile.webp",
     email: "belintan07@gmail.com",
     phone: "+91 8610662871",
+    worksFocus: ["Corporate Sites", "E-Commerce", "CRM & HRMS", "Clinic Portals", "Digital Growth"],
     roles: [
-      "Frontend Developer",
-      "Digital Marketing",
-      "UI/UX Architect",
-      "Full-Stack Java & React",
-      "Supabase & SQL Engineer",
+      "Technical Support — Java Backend Team (TICFIBER)",
+      "E-Commerce Storefront Builder",
+      "Freelance Digital Marketing Consultant",
+      "Frontend & React PWA Developer",
+      "UI/UX & Conversion Architect",
       "AI Solutions Builder"
+    ],
+    experience: [
+      {
+        role: "Technical Support — Java Backend Team",
+        meta: "TICFIBER · May 2025 – Present",
+        desc: "Production troubleshooting, SQL reporting, and SLA-focused client issue resolution."
+      },
+      {
+        role: "Freelance Web, E-Commerce & Growth Builder",
+        meta: "Independent · Ongoing",
+        desc: "Client websites, digital storefronts, SEO audits, and AI-accelerated delivery workflows."
+      },
+      {
+        role: "ISP Network Support Engineer",
+        meta: "Telecommunications · Prior Experience",
+        desc: "Enterprise & retail diagnostics, routing support, and reliability operations."
+      }
+    ],
+    educationList: [
+      {
+        degree: "Master of Business Administration (MBA)",
+        meta: "Alagappa University · 2024 – 2026"
+      },
+      {
+        degree: "Bachelor of Business Administration (BBA)",
+        meta: "Kamaraj College, Tuticorin · Graduated 2023"
+      }
     ],
     works: [
       {
-        id: "w-crm",
-        name: "Enterprise CRM (Flowzo)",
-        tag: "Business Portal",
-        summary: "WhatsApp API, call sync, mobile app & Meta CAP integrations.",
-        accent: "#0070AD",
-        url: "https://portfolio-kappa-ivory-81.vercel.app/"
-      },
-      {
-        id: "w-hrms",
-        name: "OfficePortal HRMS & Payroll",
-        tag: "HRMS · 10–10k Staff",
-        summary: "PF/ESI/PT payroll compliance, biometric & geo-fencing attendance.",
-        accent: "#0D9488",
-        url: "https://portfolio-kappa-ivory-81.vercel.app/"
-      },
-      {
-        id: "w-hms",
-        name: "Healthray HMS & Clinic",
-        tag: "Healthcare Portal",
-        summary: "Bed occupancy tracking, AI clinical workflows & ABDM integration.",
-        accent: "#8b5cf6",
-        url: "https://portfolio-kappa-ivory-81.vercel.app/"
-      },
-      {
         id: "w-habitrackzz",
-        name: "Fitness and Habitrackzz",
-        tag: "PWA · AI Agent",
-        summary: "Workouts, micro-habit streaks & real-action AI Agent studio.",
+        name: "Fitness and Habitrackzz PWA",
+        tag: "Web Apps · Live Build",
+        summary: "Retention-focused habit tracking PWA with offline caching, workouts & AI Agent.",
         accent: "#ea580c",
+        url: "https://github.com/belintan07/HabiTrack"
+      },
+      {
+        id: "w-fitness",
+        name: "HabitsTrack Fitness Onboarding UX",
+        tag: "Digital Marketing · Live",
+        summary: "13-screen guided onboarding flow, workout logger & rest/meditation timers.",
+        accent: "#10b981",
+        url: "https://github.com/belintan07/Fitness-App"
+      },
+      {
+        id: "w-commerce",
+        name: "Belintan Commerce & Freelance Hub",
+        tag: "E-Commerce · Live Build",
+        summary: "Unified portfolio, INR/USD store packages, cart engine & WhatsApp checkout.",
+        accent: "#0070AD",
+        url: "https://github.com/belintan07/Portfolio"
+      },
+      {
+        id: "w-javabank",
+        name: "Transactional Bank Management Engine",
+        tag: "Java + SQL · Live Build",
+        summary: "Core Java OOP & ACID SQL ledger architecture for reliable transactions.",
+        accent: "#8b5cf6",
+        url: "https://github.com/belintan07/Java-Bank"
+      },
+      {
+        id: "w-portals",
+        name: "Corporate Portals (CRM / HRMS / HMS)",
+        tag: "Vercel · Live Portfolio",
+        summary: "Enterprise CRM (Flowzo), OfficePortal HRMS & Healthray Clinic Systems.",
+        accent: "#0D9488",
         url: "https://portfolio-kappa-ivory-81.vercel.app/"
       }
     ],
@@ -320,26 +364,56 @@ export const APP_CONFIG = {
       {
         id: "instagram",
         platform: "Instagram",
-        handle: "@sjoshua08",
-        url: "https://www.instagram.com/sjoshua08/",
+        handle: "@d_freakyy_boy",
+        url: "https://www.instagram.com/d_freakyy_boy/",
         gradient: "linear-gradient(135deg, #f58529, #dd2a7b, #8134af)",
         accent: "#dd2a7b",
-        bio: "Building discipline, fitness streaks, digital products & AI workflows.",
+        bio: "Personal portraits, lifestyle moments, studio snapshots & digital commerce highlights from Tuticorin.",
         editable: true,
-        defaults: { stat1Label: "Posts", stat1Value: "—", stat2Label: "Followers", stat2Value: "—", stat3Label: "Following", stat3Value: "—" },
-        note: "Click Edit to enter your live Instagram counts (stored locally)"
+        defaults: { stat1Label: "Posts", stat1Value: "Live", stat2Label: "Followers", stat2Value: "Open", stat3Label: "Highlights", stat3Value: "6" },
+        bars: [
+          { label: "Highlights & Visual Album", value: "6 Curated", pct: 92 },
+          { label: "Business & Lifestyle Reels", value: "Active", pct: 78 },
+          { label: "DM Inquiries & Networking", value: "Open", pct: 86 }
+        ],
+        ctaText: "Open @d_freakyy_boy",
+        note: "Click Edit to enter your exact live Posts / Followers counts (saved locally)."
+      },
+      {
+        id: "snapchat",
+        platform: "Snapchat",
+        handle: "Add your @handle",
+        url: "https://www.snapchat.com/",
+        gradient: "linear-gradient(135deg, #eab308, #facc15, #f59e0b)",
+        accent: "#eab308",
+        bio: "Daily snaps, candid moments, quick behind-the-scenes clips from client builds and travel days.",
+        editable: true,
+        defaults: { stat1Label: "Stories", stat1Value: "Daily", stat2Label: "Format", stat2Value: "Snaps", stat3Label: "Chat", stat3Value: "Direct" },
+        bars: [
+          { label: "Behind-the-Scenes Snaps", value: "Casual", pct: 88 },
+          { label: "Lifestyle & Travel Updates", value: "Highlights", pct: 74 },
+          { label: "Quick Voice / Snap Replies", value: "Direct", pct: 90 }
+        ],
+        ctaText: "Open Snapchat",
+        note: "Click Edit to add your exact Snapchat @handle & counts locally."
       },
       {
         id: "portfolio",
-        platform: "Portfolio",
+        platform: "Corporate Portfolio",
         handle: "portfolio-kappa-ivory-81.vercel.app",
         url: "https://portfolio-kappa-ivory-81.vercel.app/",
-        gradient: "linear-gradient(135deg, #0070AD, #12ABDB, #10b981)",
+        gradient: "linear-gradient(135deg, #0F5C4D, #0070AD, #12ABDB)",
         accent: "#12ABDB",
-        bio: "Corporate Websites, Digital Growth Marketing & Tailored Business Portals (CRM, HRMS & Clinic Systems).",
+        bio: "Belintan B. — Corporate Websites, Digital Growth Marketing & Tailored Business Portals (CRM, HRMS & Clinic Systems).",
         editable: false,
-        defaults: { stat1Label: "Portals", stat1Value: "CRM/HRMS/HMS", stat2Label: "Base", stat2Value: "Chennai", stat3Label: "Mode", stat3Value: "Live" },
-        note: "Verified live portfolio link"
+        defaults: { stat1Label: "Vercel App", stat1Value: "Live", stat2Label: "Portals", stat2Value: "CRM/HR", stat3Label: "Focus", stat3Value: "B2B" },
+        bars: [
+          { label: "Corporate Websites", value: "Featured", pct: 96 },
+          { label: "Business Portals (CRM / HRMS)", value: "Featured", pct: 91 },
+          { label: "Digital Growth Marketing", value: "Featured", pct: 89 }
+        ],
+        ctaText: "Visit Live Portfolio",
+        note: "Hosted live on Vercel — full corporate web & business portal showcase."
       },
       {
         id: "linkedin",
@@ -348,34 +422,52 @@ export const APP_CONFIG = {
         url: "https://www.linkedin.com/in/belintanben",
         gradient: "linear-gradient(135deg, #0a66c2, #2563eb, #38bdf8)",
         accent: "#38bdf8",
-        bio: "Frontend Developer · Full-Stack Java & React · Digital Marketing & AI Solutions.",
+        bio: "Professional network covering BBA/MBA studies, TICFIBER Java backend support, B2B SaaS growth & client collaborations.",
         editable: true,
-        defaults: { stat1Label: "Posts", stat1Value: "—", stat2Label: "Connections", stat2Value: "—", stat3Label: "Region", stat3Value: "India" },
-        note: "Click Edit to add your live LinkedIn counts"
+        defaults: { stat1Label: "Education", stat1Value: "BBA+MBA", stat2Label: "Team", stat2Value: "TICFIBER", stat3Label: "Network", stat3Value: "Open" },
+        bars: [
+          { label: "Business & Marketing Strategy", value: "Core", pct: 94 },
+          { label: "Technical Support & Backend", value: "Active", pct: 88 },
+          { label: "Freelance Consulting", value: "Available", pct: 92 }
+        ],
+        ctaText: "Connect on LinkedIn",
+        note: "Best channel for B2B consulting, agency partnerships & hiring inquiries."
       },
       {
         id: "github",
         platform: "GitHub",
-        handle: "github.com/belintan07",
+        handle: "@belintan07",
         url: "https://github.com/belintan07",
-        gradient: "linear-gradient(135deg, #334155, #0f172a, #10b981)",
+        gradient: "linear-gradient(135deg, #334155, #1e293b, #10b981)",
         accent: "#10b981",
-        bio: "React, Java Spring Boot, Supabase, PostgreSQL & Tailwind CSS repositories.",
+        bio: "Source code for React PWAs, Java/OOP banking architecture, storefront builds, and frontend experiments.",
         editable: true,
-        defaults: { stat1Label: "Repos", stat1Value: "—", stat2Label: "Followers", stat2Value: "—", stat3Label: "Stack", stat3Value: "React/Java" },
-        note: "Click Edit to add your live GitHub counts"
+        defaults: { stat1Label: "Frontend", stat1Value: "React", stat2Label: "Backend", stat2Value: "Java", stat3Label: "Repos", stat3Value: "Public" },
+        bars: [
+          { label: "HTML5 / CSS3 / JS Storefronts", value: "Primary", pct: 95 },
+          { label: "React.js & Progressive Web Apps", value: "Active", pct: 85 },
+          { label: "Java, OOP & SQL Systems", value: "Solid", pct: 82 }
+        ],
+        ctaText: "Explore GitHub",
+        note: "Inspect live commits, project structures, and open-source builds."
       },
       {
         id: "whatsapp",
-        platform: "WhatsApp",
+        platform: "WhatsApp Business",
         handle: "+91 8610662871",
-        url: "https://wa.me/918610662871",
+        url: "https://wa.me/918610662871?text=Hi%20Belintan!%20Saw%20your%20profile%20and%20wanted%20to%20connect.",
         gradient: "linear-gradient(135deg, #16a34a, #10b981, #059669)",
         accent: "#22c55e",
-        bio: "Direct project inquiries for corporate websites, marketing & business portals.",
+        bio: "Direct order reservations, 20-minute growth audit requests, storefront quotes, and client support.",
         editable: false,
-        defaults: { stat1Label: "Channel", stat1Value: "Direct", stat2Label: "Delivery", stat2Value: "Global", stat3Label: "Status", stat3Value: "Open" },
-        note: "From live portfolio contact links"
+        defaults: { stat1Label: "Reply", stat1Value: "<24h", stat2Label: "Hours", stat2Value: "IST", stat3Label: "Orders", stat3Value: "Direct" },
+        bars: [
+          { label: "Store Package Reservations", value: "Instant", pct: 98 },
+          { label: "Custom Scope Quotes", value: "Same Day", pct: 90 },
+          { label: "Post-Launch Client Support", value: "Active", pct: 94 }
+        ],
+        ctaText: "Chat on WhatsApp",
+        note: "Mon–Sat · 9:30 AM – 7:30 PM IST for project calls and quick chats."
       },
       {
         id: "email",
@@ -386,8 +478,14 @@ export const APP_CONFIG = {
         accent: "#a78bfa",
         bio: "Reach out for collaborations, corporate builds, or AI agent prototyping.",
         editable: false,
-        defaults: { stat1Label: "Inbox", stat1Value: "Gmail", stat2Label: "Org", stat2Value: "TARAMSYS", stat3Label: "Reply", stat3Value: "Direct" },
-        note: "Verified from live portfolio"
+        defaults: { stat1Label: "Inbox", stat1Value: "Gmail", stat2Label: "Team", stat2Value: "TICFIBER", stat3Label: "Reply", stat3Value: "Direct" },
+        bars: [
+          { label: "Project & Proposal Inquiries", value: "Open", pct: 94 },
+          { label: "Corporate / B2B Partnerships", value: "Direct", pct: 90 },
+          { label: "Support & Follow-Ups", value: "<24h", pct: 92 }
+        ],
+        ctaText: "Send Email",
+        note: "Verified from live portfolio contact details."
       }
     ]
   }

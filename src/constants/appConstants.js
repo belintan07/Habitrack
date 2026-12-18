@@ -1,10 +1,10 @@
 export const OWNER = {
   uid: "HBT-BEL-00001",
-  name: "Belintan Ben",
+  name: "Belintan B.",
   avatar: "🏆",
   color: "#ea580c",
   isOwner: true,
-  bio: "Building discipline with Fitness and Habitrackzz. @sjoshua08 · TARAMSYS PVT LTD · \"Ini excuses ku chance illa\"",
+  bio: "BLN-2026-001 · Technical Support (Java Backend Team), TICFIBER · @d_freakyy_boy · Tuticorin, IN · \"Ini excuses ku chance illa\"",
   createdAt: "2026-01-01"
 };
 

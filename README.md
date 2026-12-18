@@ -2,7 +2,7 @@
 
 > *"Ini excuses ku chance illa"* — Workouts, micro-habit streaks, and your own action-taking **AI Agent** inside one installable offline-ready web app.
 
-Built by **Belintan B.** ([github.com/belintan07](https://github.com/belintan07)) · [Portfolio](https://portfolio-kappa-ivory-81.vercel.app/) · TARAMSYS PVT LTD
+Built by **Belintan B.** ([github.com/belintan07](https://github.com/belintan07)) · [Portfolio](https://portfolio-kappa-ivory-81.vercel.app/) · TICFIBER · Studio · Tuticorin, IN
 
 **Live App:** [habit-tracker-chi-snowy.vercel.app](https://habit-tracker-chi-snowy.vercel.app/)
 
@@ -42,4 +42,4 @@ npm run preview
 
 ## License
 
-Apache License 2.0 — see [LICENSE](LICENSE) · © 2026 Belintan B. · TARAMSYS PVT LTD
+Apache License 2.0 — see [LICENSE](LICENSE) · © 2026 Belintan B. · BLN-2026-001 · Tuticorin, IN
