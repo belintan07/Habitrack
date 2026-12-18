@@ -180,9 +180,6 @@ export const saveAgentConfig = (cfg) => lsSet("fh_agent_config", cfg);
 export const getAgentTraces = () => lsGet("fh_agent_traces") || [];
 export const saveAgentTraces = (traces) => lsSet("fh_agent_traces", traces.slice(0, 30));
 
-export const getWorkshopProgress = () => lsGet("fh_workshop_progress") || { m1: true };
-export const saveWorkshopProgress = (prog) => lsSet("fh_workshop_progress", prog);
-
 export const getContactMessages = () => lsGet("fh_contact_messages") || [];
 export const saveContactMessages = (msgs) => lsSet("fh_contact_messages", msgs.slice(0, 20));
 

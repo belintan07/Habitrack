@@ -301,10 +301,10 @@ export default function DashboardPage({
               AI Agent Studio
             </span>
             <h2 style={{ fontSize: 18, fontWeight: 800, color: "var(--tx)", marginTop: 10, letterSpacing: "-0.3px", lineHeight: 1.2 }}>
-              {APP_CONFIG.workshop.title}
+              Action-Taking AI Agent
             </h2>
             <p style={{ fontSize: 12.5, color: "var(--txs)", marginTop: 6, lineHeight: 1.55 }}>
-              {APP_CONFIG.workshop.tagline} Execute real actions on your habits &amp; workouts — built with {APP_CONFIG.workshop.instructor.name} ({APP_CONFIG.workshop.instructor.org}).
+              Execute real actions on your habits &amp; workouts with structured tool calls and live traces.
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 14 }}>
               {[
@@ -338,7 +338,7 @@ export default function DashboardPage({
           </div>
 
           <button onClick={() => setPage("agent")} className="ht-btn vi fh-shimmer" style={{ width: "100%", justifyContent: "center" }}>
-            <Icon name="bot" size={15} /> Open AI Agent Workshop
+            <Icon name="bot" size={15} /> Open AI Agent Studio
           </button>
         </div>
 

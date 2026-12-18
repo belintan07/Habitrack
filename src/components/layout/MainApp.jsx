@@ -40,8 +40,6 @@ export default function MainApp({
   agentTraces,
   onAddAgentTrace,
   onClearAgentTraces,
-  workshopProgress,
-  onToggleWorkshopModule,
   reminders,
   onSaveReminder,
   onToggleReminder,
@@ -228,7 +226,6 @@ export default function MainApp({
 
           {page === "agent" && (
             <AgentPage
-              me={me}
               habits={habits}
               fitness={fitness}
               bestStreak={bestStreak}
@@ -248,8 +245,6 @@ export default function MainApp({
               agentTraces={agentTraces}
               onAddAgentTrace={onAddAgentTrace}
               onClearAgentTraces={onClearAgentTraces}
-              workshopProgress={workshopProgress}
-              onToggleWorkshopModule={onToggleWorkshopModule}
               queuedPrompt={queuedPrompt}
               onConsumeQueuedPrompt={() => setQueuedPrompt("")}
               notify={notify}

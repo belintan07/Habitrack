@@ -13,50 +13,6 @@ export const APP_CONFIG = {
     year: 2026
   },
 
-  workshop: {
-    badge: "Hands-On Certification Workshop",
-    title: "Build Your Own AI Agent",
-    tagline: "Go beyond ChatGPT! 🚀",
-    summary:
-      "Build an AI Agent that takes real actions in this hands-on Certification Workshop with Surabhi Srivastava, Data Science Trainer at NDMIT. Discover how AI agents work and build your own.",
-    instructor: {
-      name: "Surabhi Srivastava",
-      role: "Data Science Trainer",
-      org: "NDMIT",
-      initials: "SS"
-    },
-    modules: [
-      {
-        id: "m1",
-        step: "01",
-        title: "Beyond ChatGPT: Agent Anatomy",
-        duration: "35 min",
-        summary: "Understand the perception → planning → tool-use → memory loop that separates autonomous AI agents from plain chatbots."
-      },
-      {
-        id: "m2",
-        step: "02",
-        title: "Tool Calling & Real Actions",
-        duration: "50 min",
-        summary: "Wire structured JSON tool schemas so your agent mutates real habits, logs workout sets, and updates live app state safely."
-      },
-      {
-        id: "m3",
-        step: "03",
-        title: "Memory, Guardrails & Confirmations",
-        duration: "40 min",
-        summary: "Add working memory, streak diagnostics, and human-in-the-loop approval modes so actions stay predictable and verifiable."
-      },
-      {
-        id: "m4",
-        step: "04",
-        title: "Ship Your Certified AI Agent",
-        duration: "45 min",
-        summary: "Package your custom Fitness and Habitrackzz agent persona, test end-to-end tool traces, and unlock your workshop certificate."
-      }
-    ]
-  },
-
   agentDefaults: {
     name: "Habitrackzz Agent",
     persona: "Disciplined Performance Coach",
@@ -177,7 +133,7 @@ export const APP_CONFIG = {
     {
       id: "agent",
       size: "normal",
-      eyebrow: "Workshop Feature",
+      eyebrow: "AI Automation",
       title: "Real-Action AI Agent",
       description: "Goes beyond text replies by executing transparent JSON tool calls directly against your habits, workouts, and theme.",
       metric: "6 live tools",
@@ -197,7 +153,7 @@ export const APP_CONFIG = {
       size: "wide",
       eyebrow: "Clean Codebase",
       title: "Centralized Configuration",
-      description: "Brand copy, navigation items, workouts, testimonials, and workshop modules all flow from src/config/appConfig.js for effortless updates.",
+      description: "Brand copy, navigation items, workouts, and testimonials all flow from src/config/appConfig.js for effortless updates.",
       metric: "1 source of truth",
       accent: "#f59e0b"
     }
@@ -217,7 +173,7 @@ export const APP_CONFIG = {
       quote: "Watching the AI Agent trace a tool call and actually log my workout sets made agent architecture click faster than any slide deck.",
       author: "Priya Nair",
       role: "Data Analytics Fellow",
-      badge: "Workshop Graduate",
+      badge: "AI Agent Beta",
       color: "#10b981"
     },
     {
@@ -260,8 +216,7 @@ export const APP_CONFIG = {
         "Share your fitness product, e-commerce storefront, or AI agent idea below. Messages are saved locally inside this offline demo so you can preview the complete flow.",
       items: [
         { label: "Creator", value: "Belintan B. · @d_freakyy_boy" },
-        { label: "Organization", value: "TICFIBER · Studio · Tuticorin, IN" },
-        { label: "Workshop", value: "Surabhi Srivastava · Data Science Trainer, NDMIT" }
+        { label: "Organization", value: "TICFIBER · Studio · Tuticorin, IN" }
       ]
     }
   },

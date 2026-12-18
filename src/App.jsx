@@ -24,8 +24,6 @@ import {
   saveAgentConfig,
   getAgentTraces,
   saveAgentTraces,
-  getWorkshopProgress,
-  saveWorkshopProgress,
   getReminders,
   saveReminders,
   getQuizResult,
@@ -55,7 +53,6 @@ export default function App() {
   const [fitness, setFitness] = useState(() => getFitnessState());
   const [agentConfig, setAgentConfig] = useState(() => getAgentConfig());
   const [agentTraces, setAgentTraces] = useState(() => getAgentTraces());
-  const [workshopProgress, setWorkshopProgress] = useState(() => getWorkshopProgress());
   const [reminders, setReminders] = useState(() => getReminders());
   const [quizResult, setQuizResult] = useState(() => getQuizResult());
   const [activeAlarm, setActiveAlarm] = useState(null);
@@ -382,14 +379,6 @@ export default function App() {
     saveAgentTraces([]);
   }, []);
 
-  const handleToggleWorkshopModule = useCallback((modId) => {
-    setWorkshopProgress((prev) => {
-      const next = { ...prev, [modId]: !prev[modId] };
-      saveWorkshopProgress(next);
-      return next;
-    });
-  }, []);
-
   const triggerAlarm = useCallback(
     (reminder) => {
       setActiveAlarm(reminder);
@@ -596,8 +585,6 @@ export default function App() {
       agentTraces={agentTraces}
       onAddAgentTrace={handleAddAgentTrace}
       onClearAgentTraces={handleClearAgentTraces}
-      workshopProgress={workshopProgress}
-      onToggleWorkshopModule={handleToggleWorkshopModule}
       reminders={reminders}
       onSaveReminder={handleSaveReminder}
       onToggleReminder={handleToggleReminder}
