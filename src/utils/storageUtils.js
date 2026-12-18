@@ -188,3 +188,22 @@ export const saveContactMessages = (msgs) => lsSet("fh_contact_messages", msgs.s
 
 export const getSocialStats = () => lsGet("fh_social_stats") || {};
 export const saveSocialStats = (stats) => lsSet("fh_social_stats", stats);
+
+export const getReminders = () =>
+  lsGet("fh_reminders") || [
+    {
+      id: "rem-meditate-default",
+      activity: "meditate",
+      label: "Meditate",
+      icon: "🧘",
+      time: "12:30",
+      days: ["MO", "TU", "WE", "TH", "FR", "SA", "SU"],
+      enabled: true,
+      sound: true,
+      voice: true
+    }
+  ];
+export const saveReminders = (list) => lsSet("fh_reminders", list);
+
+export const getQuizResult = () => lsGet("fh_quiz_result");
+export const saveQuizResult = (res) => lsSet("fh_quiz_result", res);

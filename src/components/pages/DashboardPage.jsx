@@ -20,7 +20,8 @@ export default function DashboardPage({
   logHabit,
   setPage,
   onOpenCalendar,
-  onQuickAgentPrompt
+  onQuickAgentPrompt,
+  onOpenCoach
 }) {
   const [hoveredIdx, setHoveredIdx] = useState(null);
   const weekDays = useMemo(() => getWeekDays(new Date()), []);
@@ -111,6 +112,9 @@ export default function DashboardPage({
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button onClick={() => onOpenCoach?.("trainer")} className="ht-btn sm" style={{ borderColor: "rgba(6,182,212,0.45)", color: "#22d3ee" }}>
+            <Icon name="mic" size={14} /> Voice Coach
+          </button>
           <button onClick={() => setPage("fitness")} className="ht-btn sm">
             <Icon name="dumbbell" size={14} /> Start Workout
           </button>
@@ -431,7 +435,7 @@ export default function DashboardPage({
       <div
         className="ht-card fh-card-lift"
         style={{
-          marginBottom: 24,
+          marginBottom: 16,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -458,6 +462,58 @@ export default function DashboardPage({
           <button onClick={() => setPage("fitness")} className="ht-btn sm pr">
             Open Fitness Studio <Icon name="arrowRight" size={13} />
           </button>
+        </div>
+      </div>
+
+      {/* Ocean-Blue Coach Quick Launch Strip (Voice Trainer, Quiz, Speedometer Breath Gauge, Alarms) */}
+      <div
+        className="fh-ocean-card"
+        style={{
+          borderRadius: 18,
+          padding: "16px 18px",
+          marginBottom: 24,
+          color: "#fff",
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 12
+        }}
+      >
+        <div>
+          <div style={{ fontSize: 10.5, fontWeight: 800, letterSpacing: 0.7, textTransform: "uppercase", opacity: 0.9 }}>
+            Coach &amp; Wellness Studio
+          </div>
+          <div style={{ fontSize: 15.5, fontWeight: 800, marginTop: 2 }}>
+            Voice Gym Trainer · Quiz · Stress Speedometer · Alarm Reminders
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          {[
+            { id: "quiz", label: "Quiz", icon: "sparkles" },
+            { id: "analyzer", label: "Breath Gauge", icon: "wind" },
+            { id: "reminders", label: "Set Alarm", icon: "bell" }
+          ].map((btn) => (
+            <button
+              key={btn.id}
+              onClick={() => onOpenCoach?.(btn.id)}
+              style={{
+                padding: "7px 13px",
+                borderRadius: 999,
+                border: "none",
+                background: btn.id === "reminders" ? "#fff" : "rgba(255,255,255,0.2)",
+                color: btn.id === "reminders" ? "#0284c7" : "#fff",
+                fontSize: 12,
+                fontWeight: 800,
+                cursor: "pointer",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5
+              }}
+            >
+              <Icon name={btn.icon} size={13} /> {btn.label}
+            </button>
+          ))}
         </div>
       </div>
 

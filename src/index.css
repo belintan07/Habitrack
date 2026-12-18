@@ -143,6 +143,12 @@ body {
   animation: fhSlideProgress 4.4s linear infinite;
 }
 
+.fh-ocean-card {
+  background: linear-gradient(175deg, #0095e8 0%, #0284c7 48%, #0369a1 100%);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: 0 18px 48px rgba(2, 132, 199, 0.34);
+}
+
 @keyframes fhMarquee {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
@@ -322,14 +328,14 @@ body {
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 13px;
+  gap: 5px;
+  padding: 7px 10.5px;
   border-radius: 999px;
   border: none;
   background: transparent;
   color: var(--txs);
   font-family: 'Geist', sans-serif;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -615,7 +621,7 @@ body {
 }
 
 /* ── Responsive Nav ── */
-@media (max-width: 1020px) {
+@media (max-width: 1180px) {
   .fh-clock-pill {
     display: none !important;
   }
@@ -624,7 +630,7 @@ body {
   }
 }
 
-@media (max-width: 880px) {
+@media (max-width: 960px) {
   .fh-nav-track {
     display: none !important;
   }
@@ -642,7 +648,7 @@ body {
   }
 }
 
-@media (min-width: 881px) {
+@media (min-width: 961px) {
   .fh-mobile-only {
     display: none !important;
   }

@@ -2,9 +2,11 @@ import React, { useState, useEffect, useRef } from "react";
 import Header from "./Header";
 import BottomNav from "./BottomNav";
 import Toast from "../common/Toast";
+import AlarmBanner from "../common/AlarmBanner";
 import DashboardPage from "../pages/DashboardPage";
 import FitnessPage from "../pages/FitnessPage";
 import HabitsPage from "../pages/HabitsPage";
+import CoachPage from "../pages/CoachPage";
 import AgentPage from "../pages/AgentPage";
 import ProgressPage from "../pages/ProgressPage";
 import CalendarPage from "../pages/CalendarPage";
@@ -40,6 +42,16 @@ export default function MainApp({
   onClearAgentTraces,
   workshopProgress,
   onToggleWorkshopModule,
+  reminders,
+  onSaveReminder,
+  onToggleReminder,
+  onDeleteReminder,
+  activeAlarm,
+  onDismissAlarm,
+  onSnoozeAlarm,
+  onTestAlarm,
+  quizResult,
+  onSaveQuizResult,
   toast,
   notify,
   page,
@@ -52,6 +64,7 @@ export default function MainApp({
   const [calHabit, setCalHabit] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [queuedPrompt, setQueuedPrompt] = useState("");
+  const [coachInitialSubTab, setCoachInitialSubTab] = useState(null);
   const scrollRef = useRef(null);
 
   const doneToday = habits.filter((h) => h.logs?.[t]).length;
@@ -83,6 +96,11 @@ export default function MainApp({
     setPage("agent");
   };
 
+  const openCoachSubTab = (subTab) => {
+    setCoachInitialSubTab(subTab);
+    setPage("coach");
+  };
+
   return (
     <div
       style={{
@@ -105,6 +123,13 @@ export default function MainApp({
       <div key={`sweep-${page}`} className="fh-nav-sweep" aria-hidden="true" />
 
       <Toast msg={toast} />
+
+      <AlarmBanner
+        alarm={activeAlarm}
+        onDismiss={onDismissAlarm}
+        onSnooze={onSnoozeAlarm}
+        onOpenCoach={() => openCoachSubTab("reminders")}
+      />
 
       {/* Super Animated Floating Pill Nav */}
       <Header
@@ -144,6 +169,36 @@ export default function MainApp({
               setPage={setPage}
               onOpenCalendar={(hab) => setCalHabit(hab)}
               onQuickAgentPrompt={handleQuickAgentPrompt}
+              onOpenCoach={openCoachSubTab}
+            />
+          )}
+
+          {page === "coach" && (
+            <CoachPage
+              me={me}
+              habits={habits}
+              fitness={fitness}
+              doneToday={doneToday}
+              mode={mode}
+              toggleMode={toggleMode}
+              agentConfig={agentConfig}
+              addHabit={addHabit}
+              logHabit={logHabit}
+              onCompleteAllToday={onCompleteAllToday}
+              onAddSteps={onAddSteps}
+              onSelectWorkout={onSelectWorkout}
+              onFinishSet={onFinishSet}
+              setPage={setPage}
+              reminders={reminders}
+              onSaveReminder={onSaveReminder}
+              onToggleReminder={onToggleReminder}
+              onDeleteReminder={onDeleteReminder}
+              onTestAlarm={onTestAlarm}
+              quizResult={quizResult}
+              onSaveQuizResult={onSaveQuizResult}
+              initialSubTab={coachInitialSubTab}
+              onClearInitialSubTab={() => setCoachInitialSubTab(null)}
+              notify={notify}
             />
           )}
 

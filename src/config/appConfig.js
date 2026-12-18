@@ -85,7 +85,8 @@ export const APP_CONFIG = {
     { id: "dashboard", label: "Overview", path: "overview", icon: "grid", short: "Home" },
     { id: "fitness", label: "Fitness", path: "fitness", icon: "dumbbell", short: "Fitness" },
     { id: "habits", label: "Habits", path: "habits", icon: "target", short: "Habits" },
-    { id: "agent", label: "AI Agent", path: "ai-agent", icon: "bot", short: "Agent", badge: "NEW" },
+    { id: "coach", label: "Coach", path: "coach", icon: "mic", short: "Coach", badge: "VOICE" },
+    { id: "agent", label: "AI Agent", path: "ai-agent", icon: "bot", short: "Agent" },
     { id: "community", label: "Community", path: "community", icon: "users", short: "Social" },
     { id: "explore", label: "Explore", path: "explore", icon: "sparkles", short: "Explore" }
   ],
@@ -487,6 +488,128 @@ export const APP_CONFIG = {
         ctaText: "Send Email",
         note: "Verified from live portfolio contact details."
       }
+    ]
+  },
+
+  wellness: {
+    quizSteps: [
+      {
+        id: "goal",
+        prompt: "What would you like to improve first?",
+        options: [
+          { value: "stress", label: "Reduce Stress & Anxiety" },
+          { value: "focus", label: "Improve Focus" },
+          { value: "meditate", label: "Learn to Meditate" },
+          { value: "sleep", label: "Better Sleep" },
+          { value: "emotions", label: "Regulate Emotions" },
+          { value: "compassion", label: "Increase Compassion" }
+        ]
+      },
+      {
+        id: "stress",
+        prompt: "How are your stress levels these days?",
+        options: [
+          { value: "calm", label: "Calm Waters" },
+          { value: "bumpy", label: "Bumpy Roads" },
+          { value: "stormy", label: "Stormy Seas" },
+          { value: "unsure", label: "Not Sure" }
+        ]
+      },
+      {
+        id: "sleep",
+        prompt: "How much restful sleep are you getting?",
+        options: [
+          { value: "lt5", label: "Less than 5 hrs" },
+          { value: "5to6", label: "5–6 hrs" },
+          { value: "7to8", label: "7–8 hrs" },
+          { value: "8plus", label: "8+ hrs" }
+        ]
+      },
+      {
+        id: "activity",
+        prompt: "What is your weekly gym & movement rhythm?",
+        options: [
+          { value: "starter", label: "Just Starting" },
+          { value: "mod", label: "2–3 Days / Week" },
+          { value: "strong", label: "4–5 Days / Week" },
+          { value: "athlete", label: "Daily Athlete" }
+        ]
+      }
+    ],
+    lifeTipsQuiz: [
+      {
+        id: "lt1",
+        question: "Which breathing cadence rapidly calms your nervous system before sleep or after a heavy set?",
+        options: [
+          { id: "a", text: "Rapid mouth breathing for 20 seconds" },
+          { id: "b", text: "4-7-8 slow exhale breathing" },
+          { id: "c", text: "Holding your breath as long as possible" }
+        ],
+        correct: "b",
+        tip: "A longer exhale activates your parasympathetic system and lowers heart rate fast."
+      },
+      {
+        id: "lt2",
+        question: "What is the strongest habit-stacking strategy for staying consistent?",
+        options: [
+          { id: "a", text: "Start with 6 intense 90-minute habits on Day 1" },
+          { id: "b", text: "Wait until motivation feels high" },
+          { id: "c", text: "Attach a tiny 2–10 min habit to a fixed daily trigger & alarm" }
+        ],
+        correct: "c",
+        tip: "Small trigger-linked habits survive busy days and compound into lasting streaks."
+      },
+      {
+        id: "lt3",
+        question: "Between heavy strength sets, what should you pair with hydration for faster recovery?",
+        options: [
+          { id: "a", text: "Slow nasal breathing to drop BPM between sets" },
+          { id: "b", text: "Scrolling intense feeds with hunched posture" },
+          { id: "c", text: "Skipping warm-ups and cool-downs completely" }
+        ],
+        correct: "a",
+        tip: "Controlled nasal recovery breaths restore work capacity and stabilize your heart rate."
+      }
+    ],
+    breathProtocols: [
+      {
+        id: "box",
+        name: "Box Breathing",
+        subtitle: "Focus & Reset (4-4-4-4)",
+        phases: [
+          { key: "inhale", label: "Inhale", secs: 4, scale: 1.38, color: "#06b6d4" },
+          { key: "hold", label: "Hold", secs: 4, scale: 1.38, color: "#8b5cf6" },
+          { key: "exhale", label: "Exhale", secs: 4, scale: 0.92, color: "#10b981" },
+          { key: "hold2", label: "Hold", secs: 4, scale: 0.92, color: "#3b82f6" }
+        ]
+      },
+      {
+        id: "calm478",
+        name: "4-7-8 Calm",
+        subtitle: "Stress & Sleep (4-7-8)",
+        phases: [
+          { key: "inhale", label: "Inhale", secs: 4, scale: 1.38, color: "#38bdf8" },
+          { key: "hold", label: "Hold", secs: 7, scale: 1.38, color: "#a855f7" },
+          { key: "exhale", label: "Slow Exhale", secs: 8, scale: 0.9, color: "#10b981" }
+        ]
+      },
+      {
+        id: "coherence",
+        name: "Gym Recovery",
+        subtitle: "Heart Coherence (5-5)",
+        phases: [
+          { key: "inhale", label: "Deep Inhale", secs: 5, scale: 1.34, color: "#f97316" },
+          { key: "exhale", label: "Smooth Exhale", secs: 5, scale: 0.94, color: "#10b981" }
+        ]
+      }
+    ],
+    reminderActivities: [
+      { id: "meditate", label: "Meditate", icon: "🧘", defaultTime: "12:30" },
+      { id: "workout", label: "Workout / Gym", icon: "💪", defaultTime: "07:00" },
+      { id: "breathe", label: "Breath Check", icon: "🌬️", defaultTime: "15:00" },
+      { id: "hydrate", label: "Drink Water", icon: "💧", defaultTime: "10:30" },
+      { id: "read", label: "Read Book", icon: "📚", defaultTime: "21:00" },
+      { id: "sleep", label: "Sleep Wind-Down", icon: "🌙", defaultTime: "22:30" }
     ]
   }
 };

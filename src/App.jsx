@@ -4,6 +4,7 @@ import MainApp from "./components/layout/MainApp";
 import { APP_CONFIG } from "./config/appConfig";
 import { OWNER, applyTheme } from "./constants/appConstants";
 import { todayStr, tsNow, mkUID, calcStreak } from "./utils/dateUtils";
+import { DAY_META, playTone } from "./utils/wellnessUtils";
 import {
   getUsers,
   saveUsers,
@@ -24,13 +25,18 @@ import {
   getAgentTraces,
   saveAgentTraces,
   getWorkshopProgress,
-  saveWorkshopProgress
+  saveWorkshopProgress,
+  getReminders,
+  saveReminders,
+  getQuizResult,
+  saveQuizResult
 } from "./utils/storageUtils";
 
 const VALID_TABS = new Set([
   "dashboard",
   "fitness",
   "habits",
+  "coach",
   "agent",
   "community",
   "explore",
@@ -50,6 +56,12 @@ export default function App() {
   const [agentConfig, setAgentConfig] = useState(() => getAgentConfig());
   const [agentTraces, setAgentTraces] = useState(() => getAgentTraces());
   const [workshopProgress, setWorkshopProgress] = useState(() => getWorkshopProgress());
+  const [reminders, setReminders] = useState(() => getReminders());
+  const [quizResult, setQuizResult] = useState(() => getQuizResult());
+  const [activeAlarm, setActiveAlarm] = useState(null);
+  const firedMinuteRef = useRef("");
+  const remindersRef = useRef(reminders);
+  remindersRef.current = reminders;
   const [page, setPage] = useState(() => {
     try {
       const tab = new URLSearchParams(window.location.search).get("tab");
@@ -378,6 +390,96 @@ export default function App() {
     });
   }, []);
 
+  const triggerAlarm = useCallback(
+    (reminder) => {
+      setActiveAlarm(reminder);
+      playTone("alarm");
+      try {
+        if (navigator.vibrate) navigator.vibrate([220, 120, 220]);
+      } catch {}
+      try {
+        if (typeof Notification !== "undefined" && Notification.permission === "granted") {
+          new Notification(`Habitrackzz · ${reminder.label}`, {
+            body: `Time for ${reminder.label}! Tap to open your Coach.`,
+            icon: "./icon-192.png"
+          });
+        }
+      } catch {}
+      try {
+        if (window.speechSynthesis && reminder.voice !== false) {
+          const u = new SpeechSynthesisUtterance(
+            `Hey ${me?.name?.split(" ")[0] || "athlete"}, reminder alarm: time to ${reminder.label}!`
+          );
+          window.speechSynthesis.speak(u);
+        }
+      } catch {}
+    },
+    [me]
+  );
+
+  // Global local reminder ticker (checks every 15s while app is open)
+  useEffect(() => {
+    const iv = setInterval(() => {
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const dayKey = DAY_META.find((d) => d.jsDay === now.getDay())?.key;
+      const minuteStamp = `${todayStr()}-${hhmm}`;
+      if (firedMinuteRef.current === minuteStamp) return;
+
+      const match = (remindersRef.current || []).find(
+        (r) => r.enabled && r.time === hhmm && (!r.days?.length || r.days.includes(dayKey))
+      );
+      if (match) {
+        firedMinuteRef.current = minuteStamp;
+        triggerAlarm(match);
+      }
+    }, 15000);
+    return () => clearInterval(iv);
+  }, [triggerAlarm]);
+
+  const handleSaveReminder = useCallback((rem) => {
+    setReminders((prev) => {
+      const next = [rem, ...prev.filter((r) => r.id !== rem.id)];
+      saveReminders(next);
+      return next;
+    });
+  }, []);
+
+  const handleToggleReminder = useCallback((id) => {
+    setReminders((prev) => {
+      const next = prev.map((r) => (r.id === id ? { ...r, enabled: !r.enabled } : r));
+      saveReminders(next);
+      return next;
+    });
+  }, []);
+
+  const handleDeleteReminder = useCallback(
+    (id) => {
+      setReminders((prev) => {
+        const next = prev.filter((r) => r.id !== id);
+        saveReminders(next);
+        return next;
+      });
+      notify("Reminder removed.");
+    },
+    [notify]
+  );
+
+  const handleSnoozeAlarm = useCallback(() => {
+    if (!activeAlarm) return;
+    const snoozed = activeAlarm;
+    setActiveAlarm(null);
+    notify(`Snoozed "${snoozed.label}" for 5 minutes.`);
+    setTimeout(() => {
+      triggerAlarm(snoozed);
+    }, 5 * 60 * 1000);
+  }, [activeAlarm, notify, triggerAlarm]);
+
+  const handleSaveQuizResult = useCallback((res) => {
+    setQuizResult(res);
+    saveQuizResult(res);
+  }, []);
+
   const resetSampleData = useCallback(() => {
     const sampleH = getSampleHabits();
     const sampleF = getDefaultFitness();
@@ -496,6 +598,16 @@ export default function App() {
       onClearAgentTraces={handleClearAgentTraces}
       workshopProgress={workshopProgress}
       onToggleWorkshopModule={handleToggleWorkshopModule}
+      reminders={reminders}
+      onSaveReminder={handleSaveReminder}
+      onToggleReminder={handleToggleReminder}
+      onDeleteReminder={handleDeleteReminder}
+      activeAlarm={activeAlarm}
+      onDismissAlarm={() => setActiveAlarm(null)}
+      onSnoozeAlarm={handleSnoozeAlarm}
+      onTestAlarm={triggerAlarm}
+      quizResult={quizResult}
+      onSaveQuizResult={handleSaveQuizResult}
       toast={toast}
       notify={notify}
       page={page}
