@@ -1,0 +1,52 @@
+{
+  "name": "Fitness and Habitrackzz",
+  "short_name": "Habitrackzz",
+  "description": "Track workouts, build micro-habits, and run your own action-taking AI Agent — Fitness and Habitrackzz.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#07090e",
+  "theme_color": "#ea580c",
+  "categories": ["health", "fitness", "productivity", "education"],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Fitness Workout",
+      "short_name": "Fitness",
+      "description": "Start an active workout and track sets & reps",
+      "url": "./?tab=fitness"
+    },
+    {
+      "name": "AI Agent Studio",
+      "short_name": "AI Agent",
+      "description": "Build and run your action-taking AI Agent",
+      "url": "./?tab=agent"
+    },
+    {
+      "name": "Daily Habits",
+      "short_name": "Habits",
+      "description": "Check off today's micro-habits",
+      "url": "./?tab=habits"
+    }
+  ]
+}

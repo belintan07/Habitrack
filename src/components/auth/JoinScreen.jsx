@@ -60,10 +60,10 @@ export default function JoinScreen({ onJoin, users, mode, toggleMode }) {
           </div>
           <div>
             <div className="ht-fd" style={{ fontSize: 16, fontWeight: 700, color: "var(--tx)", letterSpacing: "-.3px", lineHeight: 1 }}>
-              HabiTrack
+              Fitness &amp; Habitrackzz
             </div>
             <div style={{ fontSize: 9, color: "var(--txm)", letterSpacing: "1.5px", fontWeight: 600 }}>
-              GLOBAL
+              AI AGENT APP
             </div>
           </div>
         </div>

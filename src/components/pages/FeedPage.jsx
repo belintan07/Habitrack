@@ -32,7 +32,7 @@ export default function FeedPage({
           <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 4, flexWrap: "wrap" }}>
             <span style={{ fontSize: 16 }}>👑</span>
             <span className="ht-fd" style={{ fontSize: 14, fontWeight: 700, color: "var(--tx)" }}>
-              Belintan Ben's HabiTrack
+              Fitness and Habitrackzz
             </span>
             <span className="ht-badge" style={{ background: "rgba(234, 88, 12, .15)", color: "#ea580c" }}>
               @sjoshua08
@@ -121,6 +121,8 @@ export default function FeedPage({
           const actionStr =
             item.action === "completed"
               ? `completed ${item.icon || ""} ${item.habit}`
+              : item.action === "workout"
+              ? `logged ${item.habit}`
               : item.action === "joined"
               ? "joined the community 🌍"
               : `added habit ${item.icon || ""} ${item.habit || ""}`;

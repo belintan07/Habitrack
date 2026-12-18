@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import JoinScreen from './components/auth/JoinScreen';
-import MainApp from './components/layout/MainApp';
-import { OWNER, applyTheme } from './constants/appConstants';
-import { todayStr, tsNow, mkUID, calcStreak } from './utils/dateUtils';
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import JoinScreen from "./components/auth/JoinScreen";
+import MainApp from "./components/layout/MainApp";
+import { APP_CONFIG } from "./config/appConfig";
+import { OWNER, applyTheme } from "./constants/appConstants";
+import { todayStr, tsNow, mkUID, calcStreak } from "./utils/dateUtils";
 import {
   getUsers,
   saveUsers,
@@ -13,32 +14,102 @@ import {
   getMyHabits,
   saveMyHabits,
   getSession,
-  saveSession
-} from './utils/storageUtils';
+  saveSession,
+  getSampleHabits,
+  getDefaultFitness,
+  getFitnessState,
+  saveFitnessState,
+  getAgentConfig,
+  saveAgentConfig,
+  getAgentTraces,
+  saveAgentTraces,
+  getWorkshopProgress,
+  saveWorkshopProgress
+} from "./utils/storageUtils";
+
+const VALID_TABS = new Set([
+  "dashboard",
+  "fitness",
+  "habits",
+  "agent",
+  "community",
+  "explore",
+  "progress",
+  "calendar",
+  "settings"
+]);
 
 export default function App() {
   const [screen, setScreen] = useState("loading");
   const [me, setMe] = useState(null);
   const [users, setUsers] = useState([]);
   const [feed, setFeed] = useState([]);
-  const [likes, setLikes] = useState({ count: 12, likedBy: [] });
+  const [likes, setLikes] = useState({ count: 48, likedBy: [] });
   const [habits, setHabits] = useState([]);
-  const [page, setPage] = useState("feed");
+  const [fitness, setFitness] = useState(() => getFitnessState());
+  const [agentConfig, setAgentConfig] = useState(() => getAgentConfig());
+  const [agentTraces, setAgentTraces] = useState(() => getAgentTraces());
+  const [workshopProgress, setWorkshopProgress] = useState(() => getWorkshopProgress());
+  const [page, setPage] = useState(() => {
+    try {
+      const tab = new URLSearchParams(window.location.search).get("tab");
+      if (tab && VALID_TABS.has(tab)) return tab;
+    } catch {}
+    return "dashboard";
+  });
   const [toast, setToast] = useState("");
-  const [mode, setMode] = useState(() => localStorage.getItem("ht_mode") || "light");
+  const [mode, setMode] = useState(() => localStorage.getItem("ht_mode") || "dark");
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const toastTimerRef = useRef(null);
+  const habitsRef = useRef(habits);
+  const fitnessRef = useRef(fitness);
+  habitsRef.current = habits;
+  fitnessRef.current = fitness;
 
-  const notify = (msg) => {
+  const notify = useCallback((msg) => {
     setToast(msg);
-    setTimeout(() => setToast(""), 3000);
-  };
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(""), 3200);
+  }, []);
 
-  const toggleMode = () =>
+  useEffect(() => {
+    const onBeforeInstall = (e) => {
+      e.preventDefault();
+      setInstallPrompt(e);
+    };
+    const onInstalled = () => {
+      setInstallPrompt(null);
+      notify(`${APP_CONFIG.brand.name} installed!`);
+    };
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
+  }, [notify]);
+
+  const handleInstall = useCallback(async () => {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice?.outcome === "accepted") {
+        setInstallPrompt(null);
+        notify("Installing Fitness and Habitrackzz...");
+      }
+      return;
+    }
+    notify("Open browser menu → Install App / Add to Home Screen.");
+  }, [installPrompt, notify]);
+
+  const toggleMode = useCallback(() => {
     setMode((m) => {
       const n = m === "light" ? "dark" : "light";
       localStorage.setItem("ht_mode", n);
       applyTheme(n);
       return n;
     });
+  }, []);
 
   const refresh = useCallback(() => {
     setUsers(getUsers());
@@ -46,9 +117,12 @@ export default function App() {
     setLikes(getLikes());
   }, []);
 
+  // Initialize theme + seed session/data once
   useEffect(() => {
     applyTheme(mode);
-    // Seed Belintan Ben
+  }, [mode]);
+
+  useEffect(() => {
     let u = getUsers();
     if (!u.find((x) => x.uid === OWNER.uid)) {
       u = [OWNER, ...u];
@@ -62,32 +136,257 @@ export default function App() {
         action: "joined",
         ts: OWNER.createdAt
       });
-      const h = [
-        { id: 1, name: "Morning Prayer", icon: "🙏", color: "#ea580c", logs: { [todayStr()]: 1 } },
-        { id: 2, name: "Workout / Gym", icon: "💪", color: "#f59e0b", logs: { [todayStr()]: 1 } },
-        { id: 3, name: "Read 30 Minutes", icon: "📚", color: "#16a34a", logs: {} },
-        { id: 4, name: "No Phone After 10pm", icon: "📵", color: "#8b5cf6", logs: {} }
-      ];
-      saveMyHabits(OWNER.uid, h);
     }
-    const sess = getSession();
-    if (sess && u.find((x) => x.uid === sess.uid)) {
-      const h = getMyHabits(sess.uid);
-      setMe(sess);
-      setHabits(h);
-      refresh();
-      setScreen("app");
-    } else {
-      setUsers(u);
-      setScreen("join");
-    }
-  }, [mode, refresh]);
 
-  useEffect(() => {
-    if (screen !== "app") return;
-    const iv = setInterval(refresh, 6000);
-    return () => clearInterval(iv);
-  }, [screen, refresh]);
+    let sess = getSession();
+    if (!sess) {
+      sess = OWNER;
+      saveSession(OWNER);
+    }
+
+    let h = getMyHabits(sess.uid);
+    if (!h || h.length === 0) {
+      h = getSampleHabits();
+      saveMyHabits(sess.uid, h);
+    }
+
+    setMe(sess);
+    setHabits(h);
+    setUsers(u);
+    refresh();
+    setScreen("app");
+  }, [refresh]);
+
+  // Cleanly toggle a habit for any date (accepts habit id or habit object)
+  const logHabit = useCallback(
+    (habitOrId, dateStr = todayStr()) => {
+      const habitId = typeof habitOrId === "object" ? habitOrId.id : habitOrId;
+      const prev = habitsRef.current;
+      const target = prev.find((h) => h.id === habitId);
+      if (!target) return;
+      const wasDone = !!target.logs?.[dateStr];
+      const nextLogs = { ...(target.logs || {}) };
+      if (wasDone) {
+        delete nextLogs[dateStr];
+      } else {
+        nextLogs[dateStr] = 1;
+      }
+      const next = prev.map((h) => (h.id === habitId ? { ...h, logs: nextLogs } : h));
+      habitsRef.current = next;
+      setHabits(next);
+      if (me?.uid) saveMyHabits(me.uid, next);
+      if (!wasDone) {
+        const streak = calcStreak(nextLogs);
+        addFeed({
+          id: Date.now(),
+          uid: me?.uid || OWNER.uid,
+          name: me?.name || OWNER.name,
+          avatar: me?.avatar || OWNER.avatar,
+          color: me?.color || OWNER.color,
+          action: "completed",
+          habit: target.name,
+          icon: target.icon,
+          streak,
+          ts: tsNow()
+        });
+        setFeed(getFeed());
+        notify(`${target.icon || "✓"} ${target.name} logged!${streak > 1 ? ` · ${streak}d streak` : ""}`);
+      } else {
+        notify(`Unchecked ${target.name}.`);
+      }
+    },
+    [me, notify]
+  );
+
+  const completeAllToday = useCallback(() => {
+    const t = todayStr();
+    const next = habitsRef.current.map((h) => ({ ...h, logs: { ...(h.logs || {}), [t]: 1 } }));
+    habitsRef.current = next;
+    setHabits(next);
+    if (me?.uid) saveMyHabits(me.uid, next);
+    notify("All habits marked complete for today!");
+  }, [me, notify]);
+
+  const addHabit = useCallback(
+    (name, icon, color, duration = "20 mins", freq = "Daily") => {
+      const newItem = {
+        id: Date.now() + Math.floor(Math.random() * 10000),
+        name,
+        icon: icon || "🎯",
+        color: color || "#ea580c",
+        duration,
+        freq,
+        logs: { [todayStr()]: 1 }
+      };
+      const next = [...habitsRef.current, newItem];
+      habitsRef.current = next;
+      setHabits(next);
+      if (me?.uid) saveMyHabits(me.uid, next);
+      addFeed({
+        id: Date.now() + Math.floor(Math.random() * 1000),
+        uid: me?.uid || OWNER.uid,
+        name: me?.name || OWNER.name,
+        avatar: me?.avatar || OWNER.avatar,
+        color: me?.color || OWNER.color,
+        action: "added habit",
+        habit: name,
+        icon: icon || "🎯",
+        ts: tsNow()
+      });
+      setFeed(getFeed());
+      notify(`"${name}" added!`);
+    },
+    [me, notify]
+  );
+
+  const deleteHabit = useCallback(
+    (id) => {
+      if (!window.confirm("Delete this habit?")) return;
+      const next = habitsRef.current.filter((x) => x.id !== id);
+      habitsRef.current = next;
+      setHabits(next);
+      if (me?.uid) saveMyHabits(me.uid, next);
+      notify("Habit deleted.");
+    },
+    [me, notify]
+  );
+
+  const handleAddSteps = useCallback(
+    (delta) => {
+      const today = todayStr();
+      const addCal = Math.round(delta * 0.04);
+      const addMin = Math.max(1, Math.round(delta / 110));
+      const prev = fitnessRef.current;
+      const next = {
+        ...prev,
+        steps: prev.steps + delta,
+        calories: prev.calories + addCal,
+        trainingMins: prev.trainingMins + addMin,
+        heatmap: {
+          ...(prev.heatmap || {}),
+          [today]: Math.min(4, (prev.heatmap?.[today] || 0) + 1)
+        }
+      };
+      fitnessRef.current = next;
+      setFitness(next);
+      saveFitnessState(next);
+      notify(`+${delta.toLocaleString()} steps logged (+${addCal} kcal)!`);
+    },
+    [notify]
+  );
+
+  const handleSelectWorkout = useCallback((workoutId) => {
+    const workout = APP_CONFIG.workouts.find((w) => w.id === workoutId) || APP_CONFIG.workouts[0];
+    const prev = fitnessRef.current;
+    const next = {
+      ...prev,
+      activeWorkoutId: workout.id,
+      activeExerciseId: workout.exercises[0].id
+    };
+    fitnessRef.current = next;
+    setFitness(next);
+    saveFitnessState(next);
+  }, []);
+
+  const handleFinishSet = useCallback(
+    (workout, exercise, reps, weightKg) => {
+      const today = todayStr();
+      const estCal = Math.max(12, Math.round(reps * 1.1 + weightKg * 0.14));
+      const nextBpm = Math.min(176, Math.max(118, 128 + Math.round(Math.random() * 34)));
+      const prev = fitnessRef.current;
+      const prevSets = prev.completedSets?.[exercise.id] || 0;
+      const focus = workout.focus;
+      const next = {
+        ...prev,
+        activeWorkoutId: workout.id,
+        activeExerciseId: exercise.id,
+        calories: prev.calories + estCal,
+        trainingMins: prev.trainingMins + 3,
+        currentBpm: nextBpm,
+        heartRateSeries: [...(prev.heartRateSeries || []).slice(-11), nextBpm],
+        completedSets: {
+          ...(prev.completedSets || {}),
+          [exercise.id]: prevSets + 1
+        },
+        muscleTrends: {
+          ...(prev.muscleTrends || {}),
+          [focus]: Math.min(100, (prev.muscleTrends?.[focus] || 50) + 3)
+        },
+        heatmap: {
+          ...(prev.heatmap || {}),
+          [today]: Math.min(4, (prev.heatmap?.[today] || 1) + 1)
+        },
+        history: [
+          {
+            id: `wh-${Date.now()}`,
+            workout: workout.name,
+            exercise: exercise.name,
+            sets: 1,
+            reps,
+            weightKg,
+            ts: tsNow()
+          },
+          ...(prev.history || [])
+        ].slice(0, 24)
+      };
+      fitnessRef.current = next;
+      setFitness(next);
+      saveFitnessState(next);
+      addFeed({
+        id: Date.now(),
+        uid: me?.uid || OWNER.uid,
+        name: me?.name || OWNER.name,
+        avatar: me?.avatar || OWNER.avatar,
+        color: "#ea580c",
+        action: "workout",
+        habit: `${exercise.name} (${reps} reps @ ${weightKg}kg)`,
+        icon: "💪",
+        ts: tsNow()
+      });
+      setFeed(getFeed());
+      notify(`Set logged: ${exercise.name} · ${reps} reps (+${estCal} kcal)!`);
+    },
+    [me, notify]
+  );
+
+  const handleUpdateAgentConfig = useCallback(
+    (nextCfg) => {
+      setAgentConfig(nextCfg);
+      saveAgentConfig(nextCfg);
+    },
+    []
+  );
+
+  const handleAddAgentTrace = useCallback((trace) => {
+    setAgentTraces((prev) => {
+      const next = [trace, ...prev].slice(0, 30);
+      saveAgentTraces(next);
+      return next;
+    });
+  }, []);
+
+  const handleClearAgentTraces = useCallback(() => {
+    setAgentTraces([]);
+    saveAgentTraces([]);
+  }, []);
+
+  const handleToggleWorkshopModule = useCallback((modId) => {
+    setWorkshopProgress((prev) => {
+      const next = { ...prev, [modId]: !prev[modId] };
+      saveWorkshopProgress(next);
+      return next;
+    });
+  }, []);
+
+  const resetSampleData = useCallback(() => {
+    const sampleH = getSampleHabits();
+    const sampleF = getDefaultFitness();
+    setHabits(sampleH);
+    setFitness(sampleF);
+    saveMyHabits((me || OWNER).uid, sampleH);
+    saveFitnessState(sampleF);
+    notify("Starter habits & Fitness metrics loaded!");
+  }, [me, notify]);
 
   const join = (name, avatar, color) => {
     let u = getUsers();
@@ -116,73 +415,13 @@ export default function App() {
       action: "joined",
       ts: tsNow()
     });
+    const sampleH = getSampleHabits();
+    saveMyHabits(user.uid, sampleH);
     setMe(user);
-    setHabits([]);
+    setHabits(sampleH);
     refresh();
     setScreen("app");
-    notify(`Welcome, ${name}! 🎉 You're in the community!`);
-  };
-
-  const logHabit = (hab) => {
-    const t = todayStr();
-    const done = hab.logs?.[t];
-    const newH = habits.map((h) =>
-      h.id !== hab.id
-        ? h
-        : {
-            ...h,
-            logs: done
-              ? Object.fromEntries(Object.entries(h.logs).filter(([k]) => k !== t))
-              : { ...h.logs, [t]: 1 }
-          }
-    );
-    setHabits(newH);
-    saveMyHabits(me.uid, newH);
-    if (!done) {
-      const streak = calcStreak({ ...hab.logs, [t]: 1 });
-      addFeed({
-        id: Date.now(),
-        uid: me.uid,
-        name: me.name,
-        avatar: me.avatar,
-        color: me.color,
-        action: "completed",
-        habit: hab.name,
-        icon: hab.icon,
-        streak,
-        ts: tsNow()
-      });
-      refresh();
-      notify(`${hab.icon || "◎"} ${hab.name} logged!${streak > 1 ? ` 🔥 ${streak} day streak` : " Great work!"}`);
-    } else {
-      notify("Unchecked.");
-    }
-  };
-
-  const addHabit = (name, icon, color) => {
-    const h = [...habits, { id: Date.now(), name, icon, color, logs: {} }];
-    setHabits(h);
-    saveMyHabits(me.uid, h);
-    addFeed({
-      id: Date.now(),
-      uid: me.uid,
-      name: me.name,
-      avatar: me.avatar,
-      color: me.color,
-      action: "added habit",
-      habit: name,
-      icon,
-      ts: tsNow()
-    });
-    refresh();
-    notify(`"${name}" added!`);
-  };
-
-  const deleteHabit = (id) => {
-    if (!window.confirm("Delete this habit?")) return;
-    const h = habits.filter((x) => x.id !== id);
-    setHabits(h);
-    saveMyHabits(me.uid, h);
+    notify(`Welcome, ${name}!`);
   };
 
   const toggleLike = () => {
@@ -194,7 +433,7 @@ export default function App() {
     };
     setLikes(nl);
     saveLikes(nl);
-    if (!was) notify("Thanks for liking HabiTrack! ❤️");
+    if (!was) notify("Thanks for supporting Fitness and Habitrackzz!");
   };
 
   if (screen === "loading") {
@@ -212,15 +451,17 @@ export default function App() {
       >
         <div
           style={{
-            width: 20,
-            height: 20,
-            border: "2px solid rgba(234, 88, 12, .25)",
+            width: 26,
+            height: 26,
+            border: "2.5px solid rgba(234, 88, 12, 0.25)",
             borderTopColor: "#ea580c",
             borderRadius: "50%",
-            animation: "htSpin .7s linear infinite"
+            animation: "htSpin 0.7s linear infinite"
           }}
         />
-        <div style={{ fontSize: 13, color: "var(--txm)" }}>Loading HabiTrack…</div>
+        <div style={{ fontSize: 13, color: "var(--txm)", fontWeight: 600 }}>
+          Launching {APP_CONFIG.brand.name}…
+        </div>
       </div>
     );
   }
@@ -232,19 +473,36 @@ export default function App() {
   return (
     <MainApp
       me={me}
+      setMe={setMe}
       users={users}
       feed={feed}
       likes={likes}
       habits={habits}
+      fitness={fitness}
       mode={mode}
       toggleMode={toggleMode}
       logHabit={logHabit}
       addHabit={addHabit}
       deleteHabit={deleteHabit}
       toggleLike={toggleLike}
+      onAddSteps={handleAddSteps}
+      onSelectWorkout={handleSelectWorkout}
+      onFinishSet={handleFinishSet}
+      onCompleteAllToday={completeAllToday}
+      agentConfig={agentConfig}
+      onUpdateAgentConfig={handleUpdateAgentConfig}
+      agentTraces={agentTraces}
+      onAddAgentTrace={handleAddAgentTrace}
+      onClearAgentTraces={handleClearAgentTraces}
+      workshopProgress={workshopProgress}
+      onToggleWorkshopModule={handleToggleWorkshopModule}
       toast={toast}
+      notify={notify}
       page={page}
       setPage={setPage}
+      onResetSample={resetSampleData}
+      canInstall={!!installPrompt}
+      onInstall={handleInstall}
     />
   );
 }

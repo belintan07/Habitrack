@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0f121d" />
+      <stop offset="100%" stop-color="#06070c" />
+    </linearGradient>
+    <linearGradient id="accent" x1="90" y1="90" x2="422" y2="422" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fb923c" />
+      <stop offset="50%" stop-color="#ea580c" />
+      <stop offset="100%" stop-color="#10b981" />
+    </linearGradient>
+    <linearGradient id="pulse" x1="120" y1="280" x2="392" y2="170" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981" />
+      <stop offset="100%" stop-color="#f97316" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#bg)" />
+  <rect x="20" y="20" width="472" height="472" rx="98" stroke="url(#accent)" stroke-width="10" stroke-opacity="0.65" />
+  <!-- Flame / Streak + Dumbbell Pulse Glyph -->
+  <path d="M138 290h56l32-88 46 138 38-96 24 46h40" stroke="url(#pulse)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="148" cy="176" r="24" fill="#ea580c" />
+  <circle cx="364" cy="176" r="24" fill="#10b981" />
+  <rect x="172" y="164" width="168" height="24" rx="12" fill="url(#accent)" opacity="0.92" />
+  <text x="256" y="424" text-anchor="middle" fill="#f8fafc" font-family="Segoe UI, Arial, sans-serif" font-size="68" font-weight="800" letter-spacing="4">FH</text>
+</svg>

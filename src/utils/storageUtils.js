@@ -1,3 +1,6 @@
+import { APP_CONFIG } from "../config/appConfig";
+import { toDateKey } from "./dateUtils";
+
 export const lsGet = (k) => {
   try {
     const v = localStorage.getItem(k);
@@ -22,7 +25,7 @@ export const addFeed = (item) => {
   lsSet("ht_feed", [item, ...f].slice(0, 80));
 };
 
-export const getLikes = () => lsGet("ht_likes") || { count: 12, likedBy: [] };
+export const getLikes = () => lsGet("ht_likes") || { count: 48, likedBy: [] };
 export const saveLikes = (l) => lsSet("ht_likes", l);
 
 export const getMyHabits = (uid) => lsGet(`ht_h_${uid}`) || [];
@@ -30,3 +33,158 @@ export const saveMyHabits = (uid, h) => lsSet(`ht_h_${uid}`, h);
 
 export const getSession = () => lsGet("ht_session");
 export const saveSession = (u) => lsSet("ht_session", u);
+
+export const getSampleHabits = () => {
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  const dateStrings = [];
+  for (let i = 0; i < 45; i++) {
+    const cur = new Date(today);
+    cur.setDate(today.getDate() - i);
+    dateStrings.push(toDateKey(cur));
+  }
+
+  // 1. Morning Meditation: 31-day streak
+  const meditationLogs = {};
+  dateStrings.slice(0, 31).forEach((dt) => {
+    meditationLogs[dt] = 1;
+  });
+
+  // 2. Read Book: 5 days/wk pattern
+  const readLogs = {};
+  dateStrings.slice(0, 35).forEach((dt, idx) => {
+    if (idx % 7 !== 3 && idx % 7 !== 6) {
+      readLogs[dt] = 1;
+    }
+  });
+
+  // 3. Hydration: strong daily consistency
+  const hydrationLogs = {};
+  dateStrings.slice(0, 34).forEach((dt, idx) => {
+    if (idx % 5 !== 2) {
+      hydrationLogs[dt] = 1;
+    }
+  });
+
+  // 4. Workout / Strength
+  const workoutLogs = {};
+  dateStrings.slice(0, 32).forEach((dt, idx) => {
+    if (idx % 2 === 0 || idx === 1) {
+      workoutLogs[dt] = 1;
+    }
+  });
+
+  return [
+    {
+      id: 1,
+      name: "Morning Meditation",
+      icon: "🧘",
+      duration: "10 mins",
+      freq: "Daily",
+      color: "#10b981",
+      logs: meditationLogs
+    },
+    {
+      id: 2,
+      name: "Read Book",
+      icon: "📚",
+      duration: "30 mins",
+      freq: "5 days/wk",
+      color: "#f59e0b",
+      logs: readLogs
+    },
+    {
+      id: 3,
+      name: "Hydration",
+      icon: "💧",
+      duration: "8 glasses",
+      freq: "Daily",
+      color: "#06b6d4",
+      logs: hydrationLogs
+    },
+    {
+      id: 4,
+      name: "Workout / Gym",
+      icon: "💪",
+      duration: "45 mins",
+      freq: "4 days/wk",
+      color: "#ea580c",
+      logs: workoutLogs
+    }
+  ];
+};
+
+export const getDefaultFitness = () => {
+  const today = new Date();
+  today.setHours(12, 0, 0, 0);
+  const heatmap = {};
+  for (let i = 0; i < 84; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    // Deterministic realistic activity intensity (0-4)
+    const mod = (i * 7 + 3) % 11;
+    const level = i === 0 ? 3 : mod < 2 ? 0 : mod < 5 ? 1 : mod < 8 ? 2 : mod < 10 ? 3 : 4;
+    heatmap[toDateKey(d)] = level;
+  }
+
+  return {
+    steps: 8420,
+    stepsGoal: 12000,
+    calories: 620,
+    caloriesGoal: 800,
+    trainingMins: 52,
+    activeWorkoutId: "leg-day",
+    activeExerciseId: "barbell-squats",
+    currentBpm: 132,
+    heartRateSeries: [72, 78, 92, 108, 126, 144, 152, 138, 146, 158, 141, 132],
+    completedSets: {
+      "barbell-squats": 2
+    },
+    muscleTrends: {
+      Chest: 72,
+      Legs: 88,
+      Back: 64,
+      Core: 58,
+      Cardio: 76
+    },
+    heatmap,
+    history: [
+      {
+        id: "wh-1",
+        workout: "Leg Day",
+        exercise: "Barbell Squats",
+        sets: 2,
+        reps: 12,
+        weightKg: 80,
+        ts: new Date(Date.now() - 1000 * 60 * 35).toISOString()
+      },
+      {
+        id: "wh-2",
+        workout: "Upper Body Push",
+        exercise: "Incline Dumbbell Press",
+        sets: 4,
+        reps: 10,
+        weightKg: 28,
+        ts: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString()
+      }
+    ]
+  };
+};
+
+export const getFitnessState = () => lsGet("fh_fitness") || getDefaultFitness();
+export const saveFitnessState = (f) => lsSet("fh_fitness", f);
+
+export const getAgentConfig = () => lsGet("fh_agent_config") || APP_CONFIG.agentDefaults;
+export const saveAgentConfig = (cfg) => lsSet("fh_agent_config", cfg);
+
+export const getAgentTraces = () => lsGet("fh_agent_traces") || [];
+export const saveAgentTraces = (traces) => lsSet("fh_agent_traces", traces.slice(0, 30));
+
+export const getWorkshopProgress = () => lsGet("fh_workshop_progress") || { m1: true };
+export const saveWorkshopProgress = (prog) => lsSet("fh_workshop_progress", prog);
+
+export const getContactMessages = () => lsGet("fh_contact_messages") || [];
+export const saveContactMessages = (msgs) => lsSet("fh_contact_messages", msgs.slice(0, 20));
+
+export const getSocialStats = () => lsGet("fh_social_stats") || {};
+export const saveSocialStats = (stats) => lsSet("fh_social_stats", stats);

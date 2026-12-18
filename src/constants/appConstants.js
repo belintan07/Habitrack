@@ -4,34 +4,34 @@ export const OWNER = {
   avatar: "🏆",
   color: "#ea580c",
   isOwner: true,
-  bio: "Building discipline. @sjoshua08 · TARAMSYS PVT LTD · \"Ini excuses ku chance illa\"",
+  bio: "Building discipline with Fitness and Habitrackzz. @sjoshua08 · TARAMSYS PVT LTD · \"Ini excuses ku chance illa\"",
   createdAt: "2026-01-01"
 };
 
 export const SUGGEST = [
-  { name: "Morning Prayer", icon: "🙏" },
-  { name: "Workout / Gym", icon: "💪" },
-  { name: "Read 30 Minutes", icon: "📚" },
-  { name: "Code 1 Hour", icon: "💻" },
-  { name: "Help Someone Today", icon: "🤝" },
-  { name: "No Phone After 10pm", icon: "📵" },
-  { name: "Journal Writing", icon: "✍️" },
-  { name: "Cold Shower", icon: "🚿" },
-  { name: "Ship Something", icon: "🚀" },
-  { name: "Connect with Friend", icon: "👥" },
-  { name: "Drink 2L Water", icon: "💧" },
-  { name: "Walk 30 Minutes", icon: "🚶" }
+  { name: "Morning Meditation", icon: "🧘", duration: "10 mins", freq: "Daily" },
+  { name: "Read Book", icon: "📚", duration: "30 mins", freq: "5 days/wk" },
+  { name: "Hydration", icon: "💧", duration: "8 glasses", freq: "Daily" },
+  { name: "Workout / Gym", icon: "💪", duration: "45 mins", freq: "4 days/wk" },
+  { name: "Protein Target 120g", icon: "🥗", duration: "Daily", freq: "Daily" },
+  { name: "Code 1 Hour", icon: "💻", duration: "60 mins", freq: "Daily" },
+  { name: "Morning Prayer", icon: "🙏", duration: "15 mins", freq: "Daily" },
+  { name: "Cold Shower", icon: "🚿", duration: "5 mins", freq: "Daily" },
+  { name: "Journal Writing", icon: "✍️", duration: "15 mins", freq: "Daily" },
+  { name: "Walk 10k Steps", icon: "🚶", duration: "45 mins", freq: "Daily" },
+  { name: "No Phone After 10pm", icon: "📵", duration: "Nightly", freq: "Daily" },
+  { name: "Ship Something", icon: "🚀", duration: "Weekly", freq: "Weekly" }
 ];
 
 export const PALETTE = [
   "#ea580c",
-  "#6366f1",
-  "#0d9488",
+  "#10b981",
+  "#3b82f6",
   "#f59e0b",
   "#8b5cf6",
-  "#0891b2",
-  "#16a34a",
-  "#e11d48"
+  "#06b6d4",
+  "#ec4899",
+  "#14b8a6"
 ];
 
 export const AVATARS = [
@@ -47,42 +47,53 @@ export const MDAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 export const YEAR = 2026;
 
 export const EMOJIS = [
-  "🎯", "🏋️", "📖", "💻", "🤝", "🧘", "✍️", "🚿", "🚀", "👥", "💧", "🌿", "🎵", "🌅", "💪"
+  "🧘", "📚", "💧", "💪", "💻", "🎯", "🏋️", "✍️", "🚿", "🚀", "🥗", "🌿", "🌅", "🙏", "📵"
 ];
 
 export const THEMES = {
-  light: {
-    bg: "#fdf8f5",
-    bgc: "#ffffff",
-    bgr: "#faf3ee",
-    bgi: "#fdf8f5",
-    bgh: "#f5ece4",
-    bgb: "#ffffffee",
-    bd: "#edd9c8",
-    bds: "#dfc0a8",
-    tx: "#1a0e06",
-    txs: "#78604e",
-    txm: "#b8957e"
-  },
   dark: {
-    bg: "#0f0a06",
-    bgc: "#1a1008",
-    bgr: "#221508",
-    bgi: "#150d04",
-    bgh: "#2a1c0c",
-    bgb: "#1a1008ee",
-    bd: "#2e1e0a",
-    bds: "#3d2810",
-    tx: "#fdf0e6",
-    txs: "#c4956a",
-    txm: "#7a5535"
+    bg: "#07090f",
+    bgc: "#0f121d",
+    bgr: "#161a29",
+    bgi: "#0b0e17",
+    bgh: "#1e2438",
+    bgb: "rgba(13, 16, 26, 0.82)",
+    glass: "rgba(15, 18, 29, 0.72)",
+    bd: "rgba(255, 255, 255, 0.085)",
+    bds: "rgba(234, 88, 12, 0.42)",
+    tx: "#f8fafc",
+    txs: "#a3b1c6",
+    txm: "#6d7c95",
+    shadow: "0 14px 40px rgba(0, 0, 0, 0.45)"
+  },
+  light: {
+    bg: "#f8f4ef",
+    bgc: "#ffffff",
+    bgr: "#f2ebe2",
+    bgi: "#fcf9f5",
+    bgh: "#ebe1d5",
+    bgb: "rgba(255, 255, 255, 0.86)",
+    glass: "rgba(255, 255, 255, 0.78)",
+    bd: "rgba(26, 14, 6, 0.1)",
+    bds: "rgba(234, 88, 12, 0.35)",
+    tx: "#18120c",
+    txs: "#5e4e3f",
+    txm: "#8a7562",
+    shadow: "0 10px 30px rgba(24, 18, 12, 0.08)"
   }
 };
 
 export const applyTheme = (mode) => {
-  const t = THEMES[mode] || THEMES.light;
+  const t = THEMES[mode] || THEMES.dark;
   const r = document.documentElement.style;
   Object.entries(t).forEach(([k, v]) => r.setProperty(`--${k}`, v));
   document.body.style.background = t.bg;
   document.body.style.color = t.tx;
+  if (mode === "dark") {
+    document.documentElement.classList.add("dark");
+    document.documentElement.classList.remove("light");
+  } else {
+    document.documentElement.classList.add("light");
+    document.documentElement.classList.remove("dark");
+  }
 };
