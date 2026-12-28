@@ -3,8 +3,8 @@ import JoinScreen from "./components/auth/JoinScreen";
 import MainApp from "./components/layout/MainApp";
 import { APP_CONFIG } from "./config/appConfig";
 import { OWNER, applyTheme } from "./constants/appConstants";
-import { todayStr, tsNow, mkUID, calcStreak } from "./utils/dateUtils";
-import { DAY_META, playTone } from "./utils/wellnessUtils";
+import { todayStr, toDateKey, tsNow, mkUID, calcStreak } from "./utils/dateUtils";
+import { DAY_META, isWithinActiveWindow, playTone } from "./utils/wellnessUtils";
 import {
   getUsers,
   saveUsers,
@@ -27,7 +27,9 @@ import {
   getReminders,
   saveReminders,
   getQuizResult,
-  saveQuizResult
+  saveQuizResult,
+  getHydrationState,
+  saveHydrationState
 } from "./utils/storageUtils";
 
 const VALID_TABS = new Set([
@@ -35,6 +37,7 @@ const VALID_TABS = new Set([
   "fitness",
   "habits",
   "coach",
+  "water",
   "agent",
   "community",
   "explore",
@@ -55,13 +58,25 @@ export default function App() {
   const [agentTraces, setAgentTraces] = useState(() => getAgentTraces());
   const [reminders, setReminders] = useState(() => getReminders());
   const [quizResult, setQuizResult] = useState(() => getQuizResult());
+  const [hydration, setHydration] = useState(() => getHydrationState());
   const [activeAlarm, setActiveAlarm] = useState(null);
+  const [initialCoachSubTab, setInitialCoachSubTab] = useState(() => {
+    try {
+      return new URLSearchParams(window.location.search).get("tab") === "water" ? "water" : null;
+    } catch {
+      return null;
+    }
+  });
   const firedMinuteRef = useRef("");
+  const lastWaterFireRef = useRef(0);
   const remindersRef = useRef(reminders);
+  const hydrationRef = useRef(hydration);
   remindersRef.current = reminders;
+  hydrationRef.current = hydration;
   const [page, setPage] = useState(() => {
     try {
       const tab = new URLSearchParams(window.location.search).get("tab");
+      if (tab === "water") return "coach";
       if (tab && VALID_TABS.has(tab)) return tab;
     } catch {}
     return "dashboard";
@@ -406,6 +421,336 @@ export default function App() {
     [me]
   );
 
+  const triggerWaterReminder = useCallback(
+    (stateSnapshot = hydrationRef.current) => {
+      const h = stateSnapshot || hydrationRef.current;
+      const now = new Date();
+      const hhmm = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      const cupMl = h.cupSizeMl || 250;
+      const message = (h.customMessage || "Time to drink a glass of water and stay hydrated!").trim();
+
+      setActiveAlarm({
+        kind: "water",
+        id: `water-${Date.now()}`,
+        label: "Drink Water",
+        message,
+        icon: "💧",
+        time: hhmm,
+        cupSizeMl: cupMl,
+        snoozeMinutes: h.snoozeMinutes || 10
+      });
+
+      if (h.soundEnabled !== false) playTone("water");
+
+      try {
+        if (h.vibrateEnabled !== false && navigator.vibrate) {
+          navigator.vibrate([160, 80, 160]);
+        }
+      } catch {}
+
+      // Dispatch local OS notification (prefer Service Worker registration when active)
+      if (h.notifyEnabled !== false && typeof Notification !== "undefined" && Notification.permission === "granted") {
+        const title = `💧 Drink Water (+${cupMl} ml)`;
+        const options = {
+          body: message,
+          icon: "./icon-192.png",
+          badge: "./icon-192.png",
+          tag: "habitrackzz-water",
+          renotify: true,
+          data: { url: "./?tab=water" },
+          actions: [
+            { action: "drink", title: `Drank +${cupMl} ml` },
+            { action: "snooze", title: `Snooze ${h.snoozeMinutes || 10}m` }
+          ]
+        };
+
+        const sendFallback = () => {
+          try {
+            const n = new Notification(title, {
+              body: message,
+              icon: "./icon-192.png",
+              tag: "habitrackzz-water"
+            });
+            n.onclick = () => {
+              try {
+                window.focus();
+                setInitialCoachSubTab("water");
+                setPage("coach");
+              } catch {}
+            };
+          } catch {}
+        };
+
+        if (navigator.serviceWorker?.getRegistration) {
+          navigator.serviceWorker
+            .getRegistration()
+            .then((reg) => {
+              if (reg && typeof reg.showNotification === "function") {
+                return reg.showNotification(title, options).catch(sendFallback);
+              }
+              sendFallback();
+            })
+            .catch(sendFallback);
+        } else {
+          sendFallback();
+        }
+      }
+
+      try {
+        if (window.speechSynthesis && h.voiceEnabled !== false) {
+          const u = new SpeechSynthesisUtterance(
+            `Hey ${me?.name?.split(" ")[0] || "friend"}, ${message}`
+          );
+          window.speechSynthesis.speak(u);
+        }
+      } catch {}
+    },
+    [me]
+  );
+
+  const handleUpdateHydration = useCallback((patch) => {
+    setHydration((prev) => {
+      const next = { ...prev, ...patch };
+      hydrationRef.current = next;
+      saveHydrationState(next);
+      return next;
+    });
+  }, []);
+
+  const handleToggleHydration = useCallback(() => {
+    setHydration((prev) => {
+      const nextEnabled = !prev.enabled;
+      const mins = Math.max(1, prev.intervalMinutes || 45);
+      const next = {
+        ...prev,
+        enabled: nextEnabled,
+        snoozedUntil: null,
+        nextTriggerAt: nextEnabled ? Date.now() + mins * 60 * 1000 : null
+      };
+      hydrationRef.current = next;
+      saveHydrationState(next);
+      notify(
+        nextEnabled
+          ? `Water reminder started — every ${mins} min.`
+          : "Water reminder paused."
+      );
+      return next;
+    });
+  }, [notify]);
+
+  const handleLogWater = useCallback(
+    (amountMl, source = "manual") => {
+      const amt = Math.max(25, Math.round(Number(amountMl) || hydrationRef.current.cupSizeMl || 250));
+      const today = todayStr();
+      const prev = hydrationRef.current;
+      const prevIntake = prev.intakeByDate?.[today] || 0;
+      const nextIntake = prevIntake + amt;
+      const goalMl = Math.max(500, prev.dailyGoalMl || 2500);
+      const entry = {
+        id: `w-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        amountMl: amt,
+        ts: new Date().toISOString(),
+        source
+      };
+
+      let streakDays = prev.streakDays || 0;
+      let lastGoalDate = prev.lastGoalDate || null;
+      const hitGoalNow = prevIntake < goalMl && nextIntake >= goalMl;
+      if (hitGoalNow && lastGoalDate !== today) {
+        const y = new Date();
+        y.setDate(y.getDate() - 1);
+        const yesterday = toDateKey(y);
+        streakDays = lastGoalDate === yesterday ? streakDays + 1 : 1;
+        lastGoalDate = today;
+      }
+
+      const next = {
+        ...prev,
+        intakeByDate: { ...(prev.intakeByDate || {}), [today]: nextIntake },
+        logsByDate: {
+          ...(prev.logsByDate || {}),
+          [today]: [entry, ...(prev.logsByDate?.[today] || [])].slice(0, 60)
+        },
+        streakDays,
+        lastGoalDate,
+        snoozedUntil: null,
+        nextTriggerAt: prev.enabled
+          ? Date.now() + Math.max(1, prev.intervalMinutes || 45) * 60 * 1000
+          : prev.nextTriggerAt
+      };
+      hydrationRef.current = next;
+      setHydration(next);
+      saveHydrationState(next);
+
+      if (hitGoalNow && prev.autoCheckHabit !== false) {
+        const hydroHabit = habitsRef.current.find((h) => /hydrat|water/i.test(h.name));
+        if (hydroHabit && !hydroHabit.logs?.[today]) {
+          logHabit(hydroHabit.id, today);
+        }
+      }
+
+      notify(
+        hitGoalNow
+          ? `🎉 Daily water goal hit (${nextIntake.toLocaleString()} ml)!`
+          : `💧 +${amt} ml logged (${nextIntake.toLocaleString()} / ${goalMl.toLocaleString()} ml)`
+      );
+    },
+    [logHabit, notify]
+  );
+
+  const handleRemoveWaterEntry = useCallback(
+    (entryId) => {
+      const today = todayStr();
+      const prev = hydrationRef.current;
+      const logs = prev.logsByDate?.[today] || [];
+      const target = entryId ? logs.find((x) => x.id === entryId) : logs[0];
+      if (!target) return;
+      const nextLogs = logs.filter((x) => x.id !== target.id);
+      const nextIntake = Math.max(0, (prev.intakeByDate?.[today] || 0) - target.amountMl);
+      const goalMl = Math.max(500, prev.dailyGoalMl || 2500);
+      let streakDays = prev.streakDays || 0;
+      let lastGoalDate = prev.lastGoalDate || null;
+      if (lastGoalDate === today && nextIntake < goalMl) {
+        streakDays = Math.max(0, streakDays - 1);
+        lastGoalDate = null;
+      }
+      const next = {
+        ...prev,
+        intakeByDate: { ...(prev.intakeByDate || {}), [today]: nextIntake },
+        logsByDate: { ...(prev.logsByDate || {}), [today]: nextLogs },
+        streakDays,
+        lastGoalDate
+      };
+      hydrationRef.current = next;
+      setHydration(next);
+      saveHydrationState(next);
+      notify(`Removed +${target.amountMl} ml water entry.`);
+    },
+    [notify]
+  );
+
+  const handleResetTodayWater = useCallback(() => {
+    const today = todayStr();
+    const prev = hydrationRef.current;
+    let streakDays = prev.streakDays || 0;
+    let lastGoalDate = prev.lastGoalDate || null;
+    if (lastGoalDate === today) {
+      streakDays = Math.max(0, streakDays - 1);
+      lastGoalDate = null;
+    }
+    const next = {
+      ...prev,
+      intakeByDate: { ...(prev.intakeByDate || {}), [today]: 0 },
+      logsByDate: { ...(prev.logsByDate || {}), [today]: [] },
+      streakDays,
+      lastGoalDate
+    };
+    hydrationRef.current = next;
+    setHydration(next);
+    saveHydrationState(next);
+    notify("Today's water intake reset.");
+  }, [notify]);
+
+  const handleSnoozeWater = useCallback(() => {
+    const prev = hydrationRef.current;
+    const mins = Math.max(1, prev.snoozeMinutes || 10);
+    const target = Date.now() + mins * 60 * 1000;
+    const next = {
+      ...prev,
+      snoozedUntil: target,
+      nextTriggerAt: prev.enabled ? target : prev.nextTriggerAt
+    };
+    hydrationRef.current = next;
+    setHydration(next);
+    saveHydrationState(next);
+    notify(`Water reminder snoozed for ${mins} min.`);
+  }, [notify]);
+
+  // Global water interval reminder ticker (checks every 1s while app is open)
+  useEffect(() => {
+    const iv = setInterval(() => {
+      const h = hydrationRef.current;
+      if (!h?.enabled) return;
+
+      const nowMs = Date.now();
+      const mins = Math.max(1, h.intervalMinutes || 45);
+      if (!h.nextTriggerAt) {
+        const seeded = { ...h, nextTriggerAt: nowMs + mins * 60 * 1000 };
+        hydrationRef.current = seeded;
+        setHydration(seeded);
+        saveHydrationState(seeded);
+        return;
+      }
+
+      if (nowMs < h.nextTriggerAt) return;
+      if (lastWaterFireRef.current === h.nextTriggerAt) return;
+      lastWaterFireRef.current = h.nextTriggerAt;
+
+      const now = new Date(nowMs);
+      const dayKey = DAY_META.find((d) => d.jsDay === now.getDay())?.key;
+      const isDayActive = !h.days?.length || h.days.includes(dayKey);
+      const isWindowActive = isWithinActiveWindow(now, h.activeHoursStart, h.activeHoursEnd);
+      const todayIntake = h.intakeByDate?.[todayStr()] || 0;
+      const goalMetPaused = h.smartPauseWhenGoalMet && todayIntake >= Math.max(500, h.dailyGoalMl || 2500);
+
+      const nextState = {
+        ...h,
+        snoozedUntil: null,
+        lastTriggeredAt: nowMs,
+        nextTriggerAt: nowMs + mins * 60 * 1000
+      };
+      hydrationRef.current = nextState;
+      setHydration(nextState);
+      saveHydrationState(nextState);
+
+      if (isDayActive && isWindowActive && !goalMetPaused) {
+        triggerWaterReminder(nextState);
+      }
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [triggerWaterReminder]);
+
+  // Handle Service Worker notification actions & URL deep-link actions once loaded
+  useEffect(() => {
+    if (screen !== "app") return undefined;
+
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const waterAction = params.get("waterAction");
+      if (waterAction === "log") {
+        handleLogWater(hydrationRef.current.cupSizeMl || 250, "notification");
+      } else if (waterAction === "snooze") {
+        handleSnoozeWater();
+      }
+      if (waterAction) {
+        params.delete("waterAction");
+        const cleanQuery = params.toString();
+        window.history.replaceState({}, "", `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ""}`);
+      }
+    } catch {}
+
+    const onSwMessage = (event) => {
+      if (event.data?.type !== "WATER_NOTIFICATION_ACTION") return;
+      if (event.data.action === "drink") {
+        handleLogWater(hydrationRef.current.cupSizeMl || 250, "notification");
+      } else if (event.data.action === "snooze") {
+        handleSnoozeWater();
+      } else {
+        setInitialCoachSubTab("water");
+        setPage("coach");
+      }
+    };
+
+    if (navigator.serviceWorker) {
+      navigator.serviceWorker.addEventListener("message", onSwMessage);
+    }
+    return () => {
+      if (navigator.serviceWorker) {
+        navigator.serviceWorker.removeEventListener("message", onSwMessage);
+      }
+    };
+  }, [screen, handleLogWater, handleSnoozeWater]);
+
   // Global local reminder ticker (checks every 15s while app is open)
   useEffect(() => {
     const iv = setInterval(() => {
@@ -458,11 +803,15 @@ export default function App() {
     if (!activeAlarm) return;
     const snoozed = activeAlarm;
     setActiveAlarm(null);
+    if (snoozed.kind === "water") {
+      handleSnoozeWater();
+      return;
+    }
     notify(`Snoozed "${snoozed.label}" for 5 minutes.`);
     setTimeout(() => {
       triggerAlarm(snoozed);
     }, 5 * 60 * 1000);
-  }, [activeAlarm, notify, triggerAlarm]);
+  }, [activeAlarm, handleSnoozeWater, notify, triggerAlarm]);
 
   const handleSaveQuizResult = useCallback((res) => {
     setQuizResult(res);
@@ -595,6 +944,16 @@ export default function App() {
       onTestAlarm={triggerAlarm}
       quizResult={quizResult}
       onSaveQuizResult={handleSaveQuizResult}
+      hydration={hydration}
+      onUpdateHydration={handleUpdateHydration}
+      onToggleHydration={handleToggleHydration}
+      onLogWater={handleLogWater}
+      onUndoWater={() => handleRemoveWaterEntry(null)}
+      onDeleteWaterLog={handleRemoveWaterEntry}
+      onResetTodayWater={handleResetTodayWater}
+      onTestWaterAlert={() => triggerWaterReminder(hydrationRef.current)}
+      initialCoachSubTab={initialCoachSubTab}
+      onClearInitialCoachSubTab={() => setInitialCoachSubTab(null)}
       toast={toast}
       notify={notify}
       page={page}

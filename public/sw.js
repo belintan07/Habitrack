@@ -1,4 +1,4 @@
-const CACHE_NAME = "habitrackzz-v6";
+const CACHE_NAME = "habitrackzz-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -64,6 +64,35 @@ self.addEventListener("fetch", (event) => {
           return response;
         })
         .catch(() => caches.match("./index.html"));
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const action = event.action || "open";
+  const targetUrl =
+    action === "drink"
+      ? "./?tab=water&waterAction=log"
+      : action === "snooze"
+      ? "./?tab=water&waterAction=snooze"
+      : event.notification.data?.url || "./?tab=water";
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ("focus" in client) {
+          client.focus();
+          client.postMessage({
+            type: "WATER_NOTIFICATION_ACTION",
+            action
+          });
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
     })
   );
 });

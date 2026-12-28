@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import Header from "./Header";
+import AnnouncementBar from "./AnnouncementBar";
 import BottomNav from "./BottomNav";
 import Toast from "../common/Toast";
 import AlarmBanner from "../common/AlarmBanner";
@@ -50,6 +51,16 @@ export default function MainApp({
   onTestAlarm,
   quizResult,
   onSaveQuizResult,
+  hydration,
+  onUpdateHydration,
+  onToggleHydration,
+  onLogWater,
+  onUndoWater,
+  onDeleteWaterLog,
+  onResetTodayWater,
+  onTestWaterAlert,
+  initialCoachSubTab,
+  onClearInitialCoachSubTab,
   toast,
   notify,
   page,
@@ -62,8 +73,15 @@ export default function MainApp({
   const [calHabit, setCalHabit] = useState(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [queuedPrompt, setQueuedPrompt] = useState("");
-  const [coachInitialSubTab, setCoachInitialSubTab] = useState(null);
+  const [coachInitialSubTab, setCoachInitialSubTab] = useState(initialCoachSubTab || null);
   const scrollRef = useRef(null);
+
+  useEffect(() => {
+    if (initialCoachSubTab) {
+      setCoachInitialSubTab(initialCoachSubTab);
+      if (onClearInitialCoachSubTab) onClearInitialCoachSubTab();
+    }
+  }, [initialCoachSubTab, onClearInitialCoachSubTab]);
 
   const doneToday = habits.filter((h) => h.logs?.[t]).length;
   const totalDays = habits.reduce((s, h) => s + Object.keys(h.logs || {}).length, 0);
@@ -99,6 +117,14 @@ export default function MainApp({
     setPage("coach");
   };
 
+  const handleNavigate = (targetPage) => {
+    if (targetPage === "water") {
+      openCoachSubTab("water");
+      return;
+    }
+    setPage(targetPage);
+  };
+
   return (
     <div
       style={{
@@ -120,19 +146,31 @@ export default function MainApp({
       {/* Animated top transition sweep on page change */}
       <div key={`sweep-${page}`} className="fh-nav-sweep" aria-hidden="true" />
 
+      {/* Fabcurate-inspired live wellness announcement marquee */}
+      <AnnouncementBar
+        doneToday={doneToday}
+        totalHabits={habits.length}
+        bestStreak={bestStreak}
+        steps={fitness?.steps || 0}
+        stepsGoal={fitness?.stepsGoal || 10000}
+        hydration={hydration}
+        onNavigate={handleNavigate}
+      />
+
       <Toast msg={toast} />
 
       <AlarmBanner
         alarm={activeAlarm}
         onDismiss={onDismissAlarm}
         onSnooze={onSnoozeAlarm}
-        onOpenCoach={() => openCoachSubTab("reminders")}
+        onOpenCoach={() => openCoachSubTab(activeAlarm?.kind === "water" ? "water" : "reminders")}
+        onLogWater={onLogWater}
       />
 
       {/* Super Animated Floating Pill Nav */}
       <Header
         page={page}
-        setPage={setPage}
+        setPage={handleNavigate}
         me={me}
         mode={mode}
         toggleMode={toggleMode}
@@ -160,11 +198,14 @@ export default function MainApp({
               me={me}
               habits={habits}
               fitness={fitness}
+              hydration={hydration}
+              onLogWater={onLogWater}
+              onToggleHydration={onToggleHydration}
               doneToday={doneToday}
               totalDays={totalDays}
               bestStreak={bestStreak}
               logHabit={logHabit}
-              setPage={setPage}
+              setPage={handleNavigate}
               onOpenCalendar={(hab) => setCalHabit(hab)}
               onQuickAgentPrompt={handleQuickAgentPrompt}
               onOpenCoach={openCoachSubTab}
@@ -186,7 +227,7 @@ export default function MainApp({
               onAddSteps={onAddSteps}
               onSelectWorkout={onSelectWorkout}
               onFinishSet={onFinishSet}
-              setPage={setPage}
+              setPage={handleNavigate}
               reminders={reminders}
               onSaveReminder={onSaveReminder}
               onToggleReminder={onToggleReminder}
@@ -194,6 +235,14 @@ export default function MainApp({
               onTestAlarm={onTestAlarm}
               quizResult={quizResult}
               onSaveQuizResult={onSaveQuizResult}
+              hydration={hydration}
+              onUpdateHydration={onUpdateHydration}
+              onToggleHydration={onToggleHydration}
+              onLogWater={onLogWater}
+              onUndoWater={onUndoWater}
+              onDeleteWaterLog={onDeleteWaterLog}
+              onResetTodayWater={onResetTodayWater}
+              onTestWaterAlert={onTestWaterAlert}
               initialSubTab={coachInitialSubTab}
               onClearInitialSubTab={() => setCoachInitialSubTab(null)}
               notify={notify}
@@ -239,7 +288,7 @@ export default function MainApp({
               onAddSteps={onAddSteps}
               onSelectWorkout={onSelectWorkout}
               onFinishSet={onFinishSet}
-              setPage={setPage}
+              setPage={handleNavigate}
               agentConfig={agentConfig}
               onUpdateAgentConfig={onUpdateAgentConfig}
               agentTraces={agentTraces}
@@ -275,9 +324,10 @@ export default function MainApp({
               scrollContainerRef={scrollRef}
               mode={mode}
               toggleMode={toggleMode}
-              setPage={setPage}
+              setPage={handleNavigate}
               notify={notify}
               onInstall={onInstall}
+              onQuickAgentPrompt={handleQuickAgentPrompt}
             />
           )}
 
@@ -305,7 +355,7 @@ export default function MainApp({
       <CommandPalette
         open={paletteOpen}
         onClose={() => setPaletteOpen(false)}
-        setPage={setPage}
+        setPage={handleNavigate}
         toggleMode={toggleMode}
         mode={mode}
         onInstall={onInstall}
@@ -313,7 +363,7 @@ export default function MainApp({
       />
 
       {/* Mobile Floating Glass Dock */}
-      <BottomNav page={page} setPage={setPage} />
+      <BottomNav page={page} setPage={handleNavigate} />
     </div>
   );
 }

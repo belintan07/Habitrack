@@ -204,3 +204,48 @@ export const saveReminders = (list) => lsSet("fh_reminders", list);
 
 export const getQuizResult = () => lsGet("fh_quiz_result");
 export const saveQuizResult = (res) => lsSet("fh_quiz_result", res);
+
+export const DEFAULT_HYDRATION = {
+  enabled: false,
+  intervalMinutes: 45,
+  activeHoursStart: "08:00",
+  activeHoursEnd: "22:00",
+  days: ["MO", "TU", "WE", "TH", "FR", "SA", "SU"],
+  dailyGoalMl: 2500,
+  cupSizeMl: 250,
+  snoozeMinutes: 10,
+  notifyEnabled: true,
+  soundEnabled: true,
+  voiceEnabled: true,
+  vibrateEnabled: true,
+  smartPauseWhenGoalMet: false,
+  autoCheckHabit: true,
+  customMessage: "Time to drink a glass of water and stay hydrated!",
+  nextTriggerAt: null,
+  lastTriggeredAt: null,
+  snoozedUntil: null,
+  intakeByDate: {},
+  logsByDate: {},
+  streakDays: 0,
+  lastGoalDate: null
+};
+
+export const getHydrationState = () => {
+  const saved = lsGet("fh_hydration");
+  if (!saved || typeof saved !== "object") return { ...DEFAULT_HYDRATION };
+  return {
+    ...DEFAULT_HYDRATION,
+    ...saved,
+    days: Array.isArray(saved.days) && saved.days.length ? saved.days : DEFAULT_HYDRATION.days,
+    intakeByDate: saved.intakeByDate && typeof saved.intakeByDate === "object" ? saved.intakeByDate : {},
+    logsByDate: saved.logsByDate && typeof saved.logsByDate === "object" ? saved.logsByDate : {}
+  };
+};
+
+export const saveHydrationState = (state) => lsSet("fh_hydration", state);
+
+export const getExploreReactions = () => lsGet("fh_explore_reactions") || {};
+export const saveExploreReactions = (reactions) => lsSet("fh_explore_reactions", reactions);
+
+export const getCourseEnquiries = () => lsGet("fh_course_enquiries") || [];
+export const saveCourseEnquiries = (list) => lsSet("fh_course_enquiries", list.slice(0, 50));

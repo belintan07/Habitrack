@@ -15,6 +15,7 @@ export default function ReminderScheduler({
   onToggleReminder,
   onDeleteReminder,
   onTestAlarm,
+  onOpenWater,
   initialPreset = null,
   notify
 }) {
@@ -344,6 +345,33 @@ export default function ReminderScheduler({
         >
           <strong>Device Clock sync:</strong> Browsers can't silently modify your OS Clock app for security, so active alarms ring with sound + voice + Notification whenever this app is open, and <strong>.ics export</strong> imports real recurring <code>VALARM</code> events straight into Apple Calendar, Google Calendar, or Windows Alarms.
         </div>
+
+        {onOpenWater && (
+          <button
+            type="button"
+            onClick={onOpenWater}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 10,
+              padding: "10px 13px",
+              borderRadius: 12,
+              background: "rgba(6, 182, 212, 0.12)",
+              border: "1px solid rgba(6, 182, 212, 0.36)",
+              color: "#22d3ee",
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: "pointer",
+              textAlign: "left"
+            }}
+          >
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}>
+              <Icon name="droplet" size={14} /> Need every-X-minutes Water Drinking Reminders?
+            </span>
+            <Icon name="arrowRight" size={14} />
+          </button>
+        )}
 
         <div style={{ display: "flex", flexDirection: "column", gap: 10, maxHeight: 360, overflowY: "auto" }}>
           {reminders.map((rem) => (

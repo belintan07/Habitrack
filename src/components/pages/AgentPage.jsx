@@ -99,7 +99,7 @@ export default function AgentPage({
     setPendingPlan(null);
 
     const plan = planAgentAction(text, { habits, fitness, agentConfig, mode });
-    const needsConfirm = agentConfig.autonomy === "confirm" && !plan.blocked && !["analytics.diagnose_progress", "planner.generate_7day"].includes(plan.tool);
+    const needsConfirm = agentConfig.autonomy === "confirm" && !plan.blocked && !["analytics.diagnose_progress", "planner.generate_7day", "planner.generate_ai_course_plan"].includes(plan.tool);
 
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {

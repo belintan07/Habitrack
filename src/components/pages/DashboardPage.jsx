@@ -1,19 +1,25 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { APP_CONFIG } from "../../config/appConfig";
 import {
   getWeekDays,
   getWeekRangeStr,
   getWeekNumber,
   getGreeting,
-  calcStreak
+  calcStreak,
+  todayStr
 } from "../../utils/dateUtils";
+import { formatCountdown } from "../../utils/wellnessUtils";
 import Icon from "../common/Icon";
 import PortfolioProfileCard from "../common/PortfolioProfileCard";
+import EditorialSpotlight from "../dashboard/EditorialSpotlight";
 
 export default function DashboardPage({
   me,
   habits = [],
   fitness,
+  hydration,
+  onLogWater,
+  onToggleHydration,
   doneToday,
   totalDays,
   bestStreak,
@@ -28,6 +34,21 @@ export default function DashboardPage({
   const weekRange = useMemo(() => getWeekRangeStr(new Date()), []);
   const weekNo = useMemo(() => getWeekNumber(new Date()), []);
   const greeting = useMemo(() => getGreeting(me?.name || "Belintan"), [me?.name]);
+  const [waterNowMs, setWaterNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    if (!hydration?.enabled) return undefined;
+    setWaterNowMs(Date.now());
+    const iv = setInterval(() => setWaterNowMs(Date.now()), 1000);
+    return () => clearInterval(iv);
+  }, [hydration?.enabled, hydration?.nextTriggerAt]);
+  const waterIntake = hydration?.intakeByDate?.[todayStr()] || 0;
+  const waterGoal = Math.max(500, hydration?.dailyGoalMl || 2500);
+  const waterPct = Math.min(100, Math.round((waterIntake / waterGoal) * 100));
+  const waterCup = hydration?.cupSizeMl || 250;
+  const waterCountdown =
+    hydration?.enabled && hydration?.nextTriggerAt
+      ? formatCountdown(Math.max(0, hydration.nextTriggerAt - waterNowMs))
+      : null;
 
   // Genuine weekly completion computed directly from habit logs
   const chartData = useMemo(() => {
@@ -127,8 +148,11 @@ export default function DashboardPage({
         </div>
       </div>
 
+      {/* Editorial Spotlight Carousel & Curated Collections (Fabcurate-inspired) */}
+      <EditorialSpotlight onNavigate={(target) => (target === "water" ? onOpenCoach?.("water") : setPage(target))} />
+
       {/* Bento Grid: Dual Chart + Streak + Completed + Fitness + AI Agent */}
-      <div className="fh-bento" style={{ marginBottom: 24 }}>
+      <div className="fh-bento fc-stagger" style={{ marginBottom: 24 }}>
         {/* Wide: Weekly Progress Overview */}
         <div
           className="ht-card fh-bento-wide"
@@ -490,6 +514,7 @@ export default function DashboardPage({
         </div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {[
+            { id: "water", label: "Water Reminder", icon: "droplet" },
             { id: "quiz", label: "Quiz", icon: "sparkles" },
             { id: "analyzer", label: "Breath Gauge", icon: "wind" },
             { id: "reminders", label: "Set Alarm", icon: "bell" }
@@ -501,8 +526,8 @@ export default function DashboardPage({
                 padding: "7px 13px",
                 borderRadius: 999,
                 border: "none",
-                background: btn.id === "reminders" ? "#fff" : "rgba(255,255,255,0.2)",
-                color: btn.id === "reminders" ? "#0284c7" : "#fff",
+                background: btn.id === "water" ? "#fff" : "rgba(255,255,255,0.2)",
+                color: btn.id === "water" ? "#0284c7" : "#fff",
                 fontSize: 12,
                 fontWeight: 800,
                 cursor: "pointer",
@@ -516,6 +541,110 @@ export default function DashboardPage({
           ))}
         </div>
       </div>
+
+      {/* Live Water Drinking Reminder Snapshot */}
+      {hydration && (
+        <div
+          className="ht-card fh-card-lift"
+          style={{
+            marginBottom: 24,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: 14,
+            borderColor: hydration.enabled ? "rgba(6, 182, 212, 0.48)" : "var(--bd)",
+            background: "linear-gradient(120deg, rgba(6,182,212,0.12), var(--bgc) 65%)"
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 13, flex: "1 1 260px", minWidth: 0 }}>
+            <div
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 13,
+                background: "rgba(6, 182, 212, 0.18)",
+                border: "1px solid rgba(6, 182, 212, 0.35)",
+                color: "#22d3ee",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                flexShrink: 0
+              }}
+            >
+              <Icon name="droplet" size={20} />
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <span style={{ fontSize: 14.5, fontWeight: 800, color: "var(--tx)" }}>
+                  Water Drinking Reminder
+                </span>
+                <span
+                  className="ht-badge"
+                  style={{
+                    background: hydration.enabled ? "rgba(16,185,129,0.2)" : "var(--bgr)",
+                    color: hydration.enabled ? "#10b981" : "var(--txm)"
+                  }}
+                >
+                  {hydration.enabled ? `Every ${hydration.intervalMinutes}m` : "Paused"}
+                </span>
+              </div>
+              <div style={{ fontSize: 12, color: "var(--txs)", marginTop: 2, fontVariantNumeric: "tabular-nums" }}>
+                <strong>{waterIntake.toLocaleString()}</strong> / {waterGoal.toLocaleString()} ml ({waterPct}%)
+                {waterCountdown ? ` · Next alert in ${waterCountdown}` : " · Enable interval alerts & local notifications"}
+              </div>
+              <div
+                style={{
+                  width: "100%",
+                  maxWidth: 320,
+                  height: 5,
+                  borderRadius: 999,
+                  background: "var(--bgr)",
+                  overflow: "hidden",
+                  marginTop: 7
+                }}
+              >
+                <div
+                  style={{
+                    width: `${waterPct}%`,
+                    height: "100%",
+                    borderRadius: 999,
+                    background: "linear-gradient(90deg, #0284c7, #22d3ee)",
+                    transition: "width 0.4s ease"
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              onClick={() => onLogWater?.(waterCup, "quick")}
+              className="ht-btn sm"
+              style={{ borderColor: "rgba(6,182,212,0.45)", color: "#22d3ee" }}
+            >
+              <Icon name="plus" size={13} /> {waterCup} ml
+            </button>
+            <button
+              type="button"
+              onClick={onToggleHydration}
+              className="ht-btn sm"
+            >
+              <Icon name={hydration.enabled ? "stop" : "play"} size={12} />
+              {hydration.enabled ? "Pause" : "Start"}
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenCoach?.("water")}
+              className="ht-btn sm"
+              style={{ background: "linear-gradient(135deg, #0284c7, #06b6d4)", color: "#fff", borderColor: "transparent" }}
+            >
+              Settings <Icon name="arrowRight" size={13} />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Compact Employee ID & Animated Social Profile Preview Slider */}
       <div style={{ marginBottom: 24 }}>

@@ -4,6 +4,7 @@ import VoiceTrainer from "../coach/VoiceTrainer";
 import WellnessQuiz from "../coach/WellnessQuiz";
 import BreathAnalyzer from "../coach/BreathAnalyzer";
 import ReminderScheduler from "../coach/ReminderScheduler";
+import WaterReminder from "../coach/WaterReminder";
 import Icon from "../common/Icon";
 
 export default function CoachPage({
@@ -28,6 +29,14 @@ export default function CoachPage({
   onTestAlarm,
   quizResult,
   onSaveQuizResult,
+  hydration,
+  onUpdateHydration,
+  onToggleHydration,
+  onLogWater,
+  onUndoWater,
+  onDeleteWaterLog,
+  onResetTodayWater,
+  onTestWaterAlert,
   initialSubTab = "trainer",
   onClearInitialSubTab,
   notify
@@ -156,6 +165,7 @@ export default function CoachPage({
       >
         {[
           { id: "trainer", label: "Voice Trainer", icon: "mic" },
+          { id: "water", label: "Water Reminder", icon: "droplet" },
           { id: "quiz", label: "Quiz Challenge", icon: "sparkles" },
           { id: "analyzer", label: "Breath & Gauge", icon: "wind" },
           { id: "reminders", label: "Reminders & Clock", icon: "bell" }
@@ -233,6 +243,20 @@ export default function CoachPage({
         />
       )}
 
+      {subTab === "water" && (
+        <WaterReminder
+          hydration={hydration}
+          onUpdateHydration={onUpdateHydration}
+          onToggleHydration={onToggleHydration}
+          onLogWater={onLogWater}
+          onUndoWater={onUndoWater}
+          onDeleteWaterLog={onDeleteWaterLog}
+          onResetTodayWater={onResetTodayWater}
+          onTestWaterAlert={onTestWaterAlert}
+          notify={notify}
+        />
+      )}
+
       {subTab === "reminders" && (
         <ReminderScheduler
           reminders={reminders}
@@ -240,6 +264,7 @@ export default function CoachPage({
           onToggleReminder={onToggleReminder}
           onDeleteReminder={onDeleteReminder}
           onTestAlarm={onTestAlarm}
+          onOpenWater={() => setSubTab("water")}
           initialPreset={reminderPreset}
           notify={notify}
         />

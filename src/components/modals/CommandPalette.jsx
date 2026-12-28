@@ -41,6 +41,14 @@ export default function CommandPalette({
       run: () => setPage(n.id)
     })),
     {
+      id: "act-water",
+      group: "Actions",
+      label: "Open Water Drinking Reminder & Notifications",
+      hint: "Hydration",
+      icon: "droplet",
+      run: () => setPage("water")
+    },
+    {
       id: "act-theme",
       group: "Actions",
       label: mode === "dark" ? "Switch to Warm Light Theme" : "Switch to Obsidian Dark Theme",

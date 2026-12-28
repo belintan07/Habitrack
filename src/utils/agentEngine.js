@@ -180,6 +180,8 @@ export function planAgentAction(rawInput, context) {
     { match: /(progress|analytics)/, id: "progress", label: "Progress" },
     { match: /(community|leaderboard|feed)/, id: "community", label: "Community" },
     { match: /(explore|about|services|contact|portfolio)/, id: "explore", label: "Explore" },
+    { match: /(water|hydrat)/, id: "water", label: "Water Reminder" },
+    { match: /(coach|voice|quiz|breath|reminder|alarm)/, id: "coach", label: "Coach Studio" },
     { match: /(setting|profile)/, id: "settings", label: "Settings" }
   ];
   if (/^(go to|open|show|navigate|jump)/i.test(lower)) {
@@ -198,10 +200,37 @@ export function planAgentAction(rawInput, context) {
     }
   }
 
-  // 9. Build a 7-day fitness & habit plan
+  // 9. Build a 7-day AI course study plan or fitness & habit plan
   if (/(plan|routine|schedule|program)/i.test(lower)) {
     if (!tools.planner) {
       return blocked("planner", "Routine Planner tool is disabled in your Builder settings.");
+    }
+    const matchedCourse = (APP_CONFIG.aiCourses || []).find(
+      (c) => lower.includes(c.title.toLowerCase()) || lower.includes(c.track.toLowerCase())
+    );
+    if (matchedCourse || /(learning|study|course|library|libraries|syllabus)/i.test(lower)) {
+      const course = matchedCourse || (APP_CONFIG.aiCourses || [])[0];
+      const studyHabits = [
+        { name: `Study: ${course.track} 45m`, icon: "📚", duration: "45 mins", freq: "Daily", color: course.accent },
+        { name: "Hands-On AI Lab 30m", icon: "💻", duration: "30 mins", freq: "5 days/wk", color: "#06b6d4" },
+        { name: "Document Notes & Review", icon: "✍️", duration: "15 mins", freq: "Daily", color: "#10b981" }
+      ];
+      return {
+        tool: "planner.generate_ai_course_plan",
+        toolGroup: "planner",
+        title: `Generate 7-day study plan for ${course.title}`,
+        args: { focus: course.title, libraries: course.libraries, suggestedHabits: studyHabits },
+        planItems: [
+          `Day 1: ${course.syllabus[0] || "Core concepts & environment setup"}`,
+          `Day 2: Set up libraries (${course.libraries.slice(0, 2).join(", ")})`,
+          `Day 3: ${course.syllabus[1] || "Core implementation workshop"}`,
+          `Day 4: Build mini-demo with ${course.libraries.slice(-2).join(" & ")}`,
+          `Day 5: ${course.syllabus[2] || "Evaluation, testing & safety checks"}`,
+          `Day 6: ${course.syllabus[3] || "Capstone project build & polish"}`,
+          `Day 7: Ship summary, review notes & plan next enquiry/module`
+        ],
+        summary: `Generated a tailored 7-day study plan for "${course.title}" (${course.level} · ${course.duration}) covering ${course.libraries.join(", ")}.`
+      };
     }
     const planHabits = [
       { name: "Zone 2 Walk 30m", icon: "🚶", duration: "30 mins", freq: "Daily", color: "#10b981" },

@@ -167,6 +167,8 @@ export function playTone(kind = "cue") {
     const notes =
       kind === "alarm"
         ? [523.25, 659.25, 783.99, 1046.5]
+        : kind === "water"
+        ? [587.33, 783.99, 987.77]
         : kind === "inhale"
         ? [396]
         : kind === "exhale"
@@ -177,18 +179,156 @@ export function playTone(kind = "cue") {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = kind === "alarm" ? "triangle" : "sine";
-      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.16);
-      gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.16);
-      gain.gain.exponentialRampToValueAtTime(kind === "alarm" ? 0.18 : 0.08, ctx.currentTime + idx * 0.16 + 0.04);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.16 + (kind === "alarm" ? 0.48 : 0.35));
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.14);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(
+        kind === "alarm" ? 0.18 : kind === "water" ? 0.14 : 0.08,
+        ctx.currentTime + idx * 0.14 + 0.04
+      );
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        ctx.currentTime + idx * 0.14 + (kind === "alarm" ? 0.48 : kind === "water" ? 0.38 : 0.35)
+      );
       osc.connect(gain);
       gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + idx * 0.16);
-      osc.stop(ctx.currentTime + idx * 0.16 + (kind === "alarm" ? 0.52 : 0.4));
+      osc.start(ctx.currentTime + idx * 0.14);
+      osc.stop(ctx.currentTime + idx * 0.14 + (kind === "alarm" ? 0.52 : 0.42));
     });
   } catch {
     // Ignore autoplay restriction errors silently
   }
+}
+
+export function hhmmToMinutes(hhmm = "08:00") {
+  const [hRaw, mRaw] = String(hhmm).split(":");
+  const h = Math.max(0, Math.min(23, parseInt(hRaw || "0", 10) || 0));
+  const m = Math.max(0, Math.min(59, parseInt(mRaw || "0", 10) || 0));
+  return h * 60 + m;
+}
+
+/**
+ * Checks whether a Date falls inside a start..end HH:MM window.
+ * Supports overnight windows (e.g., 22:00 to 06:00).
+ */
+export function isWithinActiveWindow(date, startHHMM = "08:00", endHHMM = "22:00") {
+  const nowMin = date.getHours() * 60 + date.getMinutes();
+  const startMin = hhmmToMinutes(startHHMM);
+  const endMin = hhmmToMinutes(endHHMM);
+  if (startMin === endMin) return true;
+  if (startMin < endMin) {
+    return nowMin >= startMin && nowMin <= endMin;
+  }
+  return nowMin >= startMin || nowMin <= endMin;
+}
+
+export function formatCountdown(ms) {
+  const totalSecs = Math.max(0, Math.ceil((ms || 0) / 1000));
+  const hrs = Math.floor(totalSecs / 3600);
+  const mins = Math.floor((totalSecs % 3600) / 60);
+  const secs = totalSecs % 60;
+  const p = (n) => String(n).padStart(2, "0");
+  return hrs > 0 ? `${hrs}:${p(mins)}:${p(secs)}` : `${p(mins)}:${p(secs)}`;
+}
+
+export function estimateWaterRemindersPerDay(startHHMM = "08:00", endHHMM = "22:00", intervalMinutes = 45) {
+  const safeInterval = Math.max(1, parseInt(intervalMinutes || 45, 10) || 45);
+  const startMin = hhmmToMinutes(startHHMM);
+  const endMin = hhmmToMinutes(endHHMM);
+  const span =
+    startMin === endMin
+      ? 1440
+      : startMin < endMin
+      ? endMin - startMin
+      : 1440 - startMin + endMin;
+  return Math.max(1, Math.floor(span / safeInterval) + 1);
+}
+
+export function calculateRecommendedIntakeMl(weightKg = 70, activityLevel = "moderate") {
+  const w = Math.max(30, Math.min(200, Number(weightKg) || 70));
+  const base = w * 33;
+  const bonus = activityLevel === "high" ? 750 : activityLevel === "moderate" ? 350 : 0;
+  return Math.round((base + bonus) / 100) * 100;
+}
+
+/**
+ * Generates an RFC 5545 recurring calendar file with repeating water reminder VALARMs
+ * (capped at 24 slots/day so mobile/desktop Calendar apps import cleanly).
+ */
+export function buildWaterReminderICS(hydration) {
+  const safeInterval = Math.max(5, parseInt(hydration.intervalMinutes || 45, 10) || 45);
+  const startMin = hhmmToMinutes(hydration.activeHoursStart || "08:00");
+  const endMin = hhmmToMinutes(hydration.activeHoursEnd || "22:00");
+  const span =
+    startMin === endMin
+      ? 1440
+      : startMin < endMin
+      ? endMin - startMin
+      : 1440 - startMin + endMin;
+
+  const slots = [];
+  for (let offset = 0; offset <= span && slots.length < 24; offset += safeInterval) {
+    const minsOfDay = (startMin + offset) % 1440;
+    slots.push({ hour: Math.floor(minsOfDay / 60), min: minsOfDay % 60 });
+  }
+
+  const validDays = (hydration.days?.length ? hydration.days : ["MO", "TU", "WE", "TH", "FR", "SA", "SU"]).filter((d) =>
+    ["MO", "TU", "WE", "TH", "FR", "SA", "SU"].includes(d)
+  );
+  const safeMsg = String(hydration.customMessage || "Time to drink a glass of water!").replace(/[\r\n;,\\]/g, " ");
+  const cupMl = hydration.cupSizeMl || 250;
+
+  const fmtLocal = (d) => {
+    const p = (n) => String(n).padStart(2, "0");
+    return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
+  };
+  const fmtUtc = (d) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const stamp = fmtUtc(new Date());
+
+  const events = slots.map((slot, idx) => {
+    const start = new Date();
+    start.setHours(slot.hour, slot.min, 0, 0);
+    if (start.getTime() < Date.now()) start.setDate(start.getDate() + 1);
+    const end = new Date(start.getTime() + 5 * 60 * 1000);
+
+    return [
+      "BEGIN:VEVENT",
+      `UID:water-${idx}-${Date.now()}@habitrackzz.local`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART:${fmtLocal(start)}`,
+      `DTEND:${fmtLocal(end)}`,
+      `RRULE:FREQ=WEEKLY;BYDAY=${validDays.join(",")}`,
+      `SUMMARY:Drink Water (+${cupMl} ml) — Habitrackzz`,
+      `DESCRIPTION:${safeMsg}`,
+      "STATUS:CONFIRMED",
+      "BEGIN:VALARM",
+      "ACTION:DISPLAY",
+      `DESCRIPTION:${safeMsg}`,
+      "TRIGGER:PT0M",
+      "END:VALARM",
+      "END:VEVENT"
+    ].join("\r\n");
+  });
+
+  return [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Fitness and Habitrackzz//Water Reminder//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    ...events,
+    "END:VCALENDAR"
+  ].join("\r\n");
+}
+
+export function downloadWaterReminderICS(hydration) {
+  const ics = buildWaterReminderICS(hydration);
+  const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `habitrackzz-water-every-${hydration.intervalMinutes || 45}m.ics`;
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 export function buildAndroidClockIntentUrl(reminder) {
