@@ -811,6 +811,12 @@ body {
   transform: translateY(-50%) scale(1);
 }
 
+@media (max-width: 980px) {
+  .fc-gym-studio-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
 /* ── Reduced Motion Support ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { APP_CONFIG } from "../../config/appConfig";
 import { toDateKey, timeAgo } from "../../utils/dateUtils";
 import Icon from "../common/Icon";
+import GymReelsIconStudio from "../fitness/GymReelsIconStudio";
 
 export default function FitnessPage({
   fitness,
@@ -605,6 +606,9 @@ export default function FitnessPage({
           </div>
         </div>
       </div>
+
+      {/* Envato-style Gym & Instagram Fitness Advice Monoline Icon Studio */}
+      <GymReelsIconStudio onQuickAgentPrompt={onQuickAgentPrompt} />
     </div>
   );
 }
