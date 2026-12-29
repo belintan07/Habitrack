@@ -142,7 +142,7 @@ export default function EditorialSpotlight({ onNavigate }) {
               </span>
             </div>
 
-            <h2
+            <div
               key={`title-${slide.id}`}
               style={{
                 fontSize: "clamp(18px, 2.4vw, 23px)",
@@ -154,7 +154,7 @@ export default function EditorialSpotlight({ onNavigate }) {
               }}
             >
               {slide.title}
-            </h2>
+            </div>
             <p style={{ fontSize: 13, color: "var(--txs)", lineHeight: 1.5 }}>{slide.subtitle}</p>
           </div>
 

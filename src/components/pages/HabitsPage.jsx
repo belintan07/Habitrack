@@ -58,6 +58,13 @@ export default function HabitsPage({
         </div>
 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <button
+            className="ht-btn sm"
+            onClick={() => setPage("badhabits")}
+            style={{ borderColor: "rgba(239,68,68,0.45)", color: "#f87171" }}
+          >
+            <Icon name="shield" size={14} /> Bad Habit AI Lab
+          </button>
           <button className="ht-btn sm" onClick={() => setPage("calendar")}>
             <Icon name="calendar" size={14} /> 365 Matrix
           </button>

@@ -249,3 +249,189 @@ export const saveExploreReactions = (reactions) => lsSet("fh_explore_reactions",
 
 export const getCourseEnquiries = () => lsGet("fh_course_enquiries") || [];
 export const saveCourseEnquiries = (list) => lsSet("fh_course_enquiries", list.slice(0, 50));
+
+export const getDefaultNutrition = () => {
+  const today = toDateKey(new Date());
+  return {
+    goalId: "maintain",
+    mealsByDate: {
+      [today]: [
+        { id: "m-seed-1", slot: "breakfast", name: "Oats, Whey & Mixed Berries", serving: "1 bowl (320g)", calories: 410, protein: 34, carbs: 49, fats: 9, fiber: 8, veg: true, ts: new Date().toISOString() },
+        { id: "m-seed-2", slot: "lunch", name: "Grilled Chicken & Rice Bowl", serving: "180g chicken + rice", calories: 560, protein: 46, carbs: 58, fats: 14, fiber: 5, veg: false, ts: new Date().toISOString() },
+        { id: "m-seed-3", slot: "snack", name: "Greek Yogurt & Roasted Almonds", serving: "200g + 15g almonds", calories: 230, protein: 21, carbs: 11, fats: 11, fiber: 2, veg: true, ts: new Date().toISOString() }
+      ]
+    }
+  };
+};
+
+export const getNutritionState = () => {
+  const saved = lsGet("fh_nutrition");
+  if (!saved || typeof saved !== "object") return getDefaultNutrition();
+  return {
+    goalId: saved.goalId || "maintain",
+    mealsByDate: saved.mealsByDate && typeof saved.mealsByDate === "object" ? saved.mealsByDate : {}
+  };
+};
+export const saveNutritionState = (state) => lsSet("fh_nutrition", state);
+
+export const getDefaultHealthCare = () => ({
+  heightCm: 174,
+  weightKg: 72,
+  latestVitals: {
+    bpSys: 118,
+    bpDia: 76,
+    rhr: 62,
+    glucose: 88,
+    spo2: 99,
+    sleep: 7.5
+  },
+  vitalsHistory: [
+    {
+      id: "v-seed-1",
+      bpSys: 118,
+      bpDia: 76,
+      rhr: 62,
+      glucose: 88,
+      spo2: 99,
+      sleep: 7.5,
+      weightKg: 72,
+      ts: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString()
+    }
+  ],
+  supplements: [
+    { id: "sup-whey", name: "Whey Protein Isolate", dose: "1 scoop · post-workout", timing: "Post-Workout" },
+    { id: "sup-creatine", name: "Creatine Monohydrate", dose: "5g · daily with water", timing: "Anytime" },
+    { id: "sup-d3", name: "Vitamin D3", dose: "2000 IU · with meal", timing: "Lunch" },
+    { id: "sup-omega", name: "Omega-3 Fish / Algae Oil", dose: "1000 mg · EPA/DHA", timing: "Dinner" },
+    { id: "sup-electro", name: "Electrolyte Hydration", dose: "1 sachet · during gym", timing: "Training" },
+    { id: "sup-multi", name: "Daily Multivitamin", dose: "1 tablet · after breakfast", timing: "Breakfast" }
+  ],
+  supplementLogsByDate: {
+    [toDateKey(new Date())]: { "sup-whey": true, "sup-creatine": true, "sup-multi": true }
+  }
+});
+
+export const getHealthCareState = () => {
+  const saved = lsGet("fh_healthcare");
+  if (!saved || typeof saved !== "object") return getDefaultHealthCare();
+  return {
+    ...getDefaultHealthCare(),
+    ...saved,
+    latestVitals: { ...getDefaultHealthCare().latestVitals, ...(saved.latestVitals || {}) },
+    vitalsHistory: Array.isArray(saved.vitalsHistory) ? saved.vitalsHistory : [],
+    supplements: Array.isArray(saved.supplements) && saved.supplements.length ? saved.supplements : getDefaultHealthCare().supplements,
+    supplementLogsByDate: saved.supplementLogsByDate && typeof saved.supplementLogsByDate === "object" ? saved.supplementLogsByDate : {}
+  };
+};
+export const saveHealthCareState = (state) => lsSet("fh_healthcare", state);
+
+export const getDefaultBadHabits = () => [
+  {
+    id: "bh-scroll",
+    name: "Late-Night Scrolling",
+    icon: "📱",
+    category: "Sleep & Focus",
+    timesPerWeek: 7,
+    minsEach: 55,
+    costEach: 0,
+    severity: 7,
+    reductionPct: 0,
+    cleanDays: 2,
+    replacement: "Leave phone outside bedroom & read 10 pages"
+  },
+  {
+    id: "bh-sugar",
+    name: "Sugary Drinks & Junk",
+    icon: "🥤",
+    category: "Diet & Health",
+    timesPerWeek: 6,
+    minsEach: 15,
+    costEach: 120,
+    severity: 8,
+    reductionPct: 0,
+    cleanDays: 1,
+    replacement: "Sparkling lime water or electrolyte mix"
+  },
+  {
+    id: "bh-smoke",
+    name: "Smoking / Vaping",
+    icon: "🚬",
+    category: "Lung & Heart",
+    timesPerWeek: 5,
+    minsEach: 12,
+    costEach: 180,
+    severity: 10,
+    reductionPct: 40,
+    cleanDays: 4,
+    replacement: "4-7-8 breath reset + brisk 5-min walk"
+  },
+  {
+    id: "bh-sit",
+    name: "Sitting 8+ Hrs Straight",
+    icon: "🪑",
+    category: "Mobility",
+    timesPerWeek: 5,
+    minsEach: 45,
+    costEach: 0,
+    severity: 6,
+    reductionPct: 20,
+    cleanDays: 3,
+    replacement: "2-min stretch every hour during work"
+  },
+  {
+    id: "bh-impulse",
+    name: "Impulse Late Orders",
+    icon: "🛍️",
+    category: "Finance & Diet",
+    timesPerWeek: 2,
+    minsEach: 20,
+    costEach: 280,
+    severity: 4,
+    reductionPct: 30,
+    cleanDays: 6,
+    replacement: "24-hour rule + prepped protein snack"
+  }
+];
+
+export const getBadHabitsState = () => {
+  const saved = lsGet("fh_bad_habits");
+  if (!Array.isArray(saved) || !saved.length) return getDefaultBadHabits();
+  return saved;
+};
+export const saveBadHabitsState = (list) => lsSet("fh_bad_habits", list);
+
+export const getPersonalChat = () =>
+  lsGet("fh_chat_personal") || [
+    {
+      id: "pc-welcome",
+      role: "ai",
+      author: "Habitrackzz Personal AI",
+      text: "Welcome to your private Personal AI Risk Coach. Everything stays local in your browser. Ask me to calculate your bad habit risk, yearly money/time loss, health macros, or type \"Cut Scrolling by 50%\".",
+      tier: { label: "Not Bad", color: "#38bdf8" },
+      ts: new Date().toISOString()
+    }
+  ];
+export const savePersonalChat = (msgs) => lsSet("fh_chat_personal", msgs.slice(-60));
+
+export const getPublicChat = () =>
+  lsGet("fh_chat_public") || [
+    {
+      id: "pub-1",
+      role: "peer",
+      author: "Arjun S.",
+      avatar: "💪",
+      text: "Swapped late-night soda for chilled lime electrolytes — 9 clean days straight!",
+      tier: { label: "Good", color: "#10b981" },
+      ts: new Date(Date.now() - 1000 * 60 * 95).toISOString()
+    },
+    {
+      id: "pub-2",
+      role: "ai",
+      author: "AI Room Coach",
+      avatar: "🤖",
+      text: "Nice swap, Arjun! Members tracking both good habits and bad-habit triggers stay in the Good/Not Bad band longer. Post your reset goal or tag @AI for advice.",
+      tier: { label: "Good", color: "#10b981" },
+      ts: new Date(Date.now() - 1000 * 60 * 90).toISOString()
+    }
+  ];
+export const savePublicChat = (msgs) => lsSet("fh_chat_public", msgs.slice(-60));

@@ -106,9 +106,9 @@ export default function ReminderScheduler({
           </button>
         </div>
 
-        <h2 style={{ fontSize: "clamp(22px, 3.3vw, 28px)", fontWeight: 800, lineHeight: 1.2, maxWidth: 340, margin: "6px 0 18px" }}>
+        <div style={{ fontSize: "clamp(22px, 3.3vw, 28px)", fontWeight: 800, lineHeight: 1.2, maxWidth: 340, margin: "6px 0 18px" }}>
           When would you like to be reminded?
-        </h2>
+        </div>
 
         {/* Activity Selector Chips */}
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 6, marginBottom: 16 }}>

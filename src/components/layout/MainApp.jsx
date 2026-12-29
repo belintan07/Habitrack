@@ -6,7 +6,9 @@ import Toast from "../common/Toast";
 import AlarmBanner from "../common/AlarmBanner";
 import DashboardPage from "../pages/DashboardPage";
 import FitnessPage from "../pages/FitnessPage";
+import HealthCarePage from "../pages/HealthCarePage";
 import HabitsPage from "../pages/HabitsPage";
+import BadHabitsPage from "../pages/BadHabitsPage";
 import CoachPage from "../pages/CoachPage";
 import AgentPage from "../pages/AgentPage";
 import ProgressPage from "../pages/ProgressPage";
@@ -52,6 +54,26 @@ export default function MainApp({
   quizResult,
   onSaveQuizResult,
   hydration,
+  nutrition,
+  healthcare,
+  onSetDietGoal,
+  onAddMeal,
+  onDeleteMeal,
+  onUpdateBodyMetrics,
+  onLogVitals,
+  onToggleSupplement,
+  onAddSupplement,
+  onDeleteSupplement,
+  badHabits,
+  personalChat,
+  publicChat,
+  onUpdateBadHabit,
+  onAddBadHabit,
+  onDeleteBadHabit,
+  onSendPersonalMsg,
+  onSendPublicMsg,
+  onClearPersonalChat,
+  onExecuteChatAction,
   onUpdateHydration,
   onToggleHydration,
   onLogWater,
@@ -199,6 +221,8 @@ export default function MainApp({
               habits={habits}
               fitness={fitness}
               hydration={hydration}
+              nutrition={nutrition}
+              healthcare={healthcare}
               onLogWater={onLogWater}
               onToggleHydration={onToggleHydration}
               doneToday={doneToday}
@@ -259,6 +283,24 @@ export default function MainApp({
             />
           )}
 
+          {page === "health" && (
+            <HealthCarePage
+              nutrition={nutrition}
+              healthcare={healthcare}
+              hydration={hydration}
+              onSetDietGoal={onSetDietGoal}
+              onAddMeal={onAddMeal}
+              onDeleteMeal={onDeleteMeal}
+              onUpdateBodyMetrics={onUpdateBodyMetrics}
+              onLogVitals={onLogVitals}
+              onToggleSupplement={onToggleSupplement}
+              onAddSupplement={onAddSupplement}
+              onDeleteSupplement={onDeleteSupplement}
+              onOpenCoach={openCoachSubTab}
+              notify={notify}
+            />
+          )}
+
           {page === "habits" && (
             <HabitsPage
               habits={habits}
@@ -270,6 +312,27 @@ export default function MainApp({
               doneToday={doneToday}
               setPage={setPage}
               onOpenCalendar={(hab) => setCalHabit(hab)}
+            />
+          )}
+
+          {page === "badhabits" && (
+            <BadHabitsPage
+              me={me}
+              badHabits={badHabits}
+              habits={habits}
+              nutrition={nutrition}
+              healthcare={healthcare}
+              fitness={fitness}
+              personalMsgs={personalChat}
+              publicMsgs={publicChat}
+              onUpdateBadHabit={onUpdateBadHabit}
+              onAddBadHabit={onAddBadHabit}
+              onDeleteBadHabit={onDeleteBadHabit}
+              onSendPersonalMsg={onSendPersonalMsg}
+              onSendPublicMsg={onSendPublicMsg}
+              onClearPersonalChat={onClearPersonalChat}
+              onExecuteChatAction={onExecuteChatAction}
+              notify={notify}
             />
           )}
 

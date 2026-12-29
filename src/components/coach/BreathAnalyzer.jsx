@@ -251,11 +251,11 @@ export default function BreathAnalyzer({
             idPrefix="main-stress"
             size={260}
           />
-          <h2 style={{ fontSize: "clamp(20px, 3.2vw, 26px)", fontWeight: 800, marginTop: 14, maxWidth: 460, lineHeight: 1.25 }}>
+          <div style={{ fontSize: "clamp(20px, 3.2vw, 26px)", fontWeight: 800, marginTop: 14, maxWidth: 460, lineHeight: 1.25 }}>
             {analyzing
               ? "Take a breath while we process your stress score"
               : `Your stress score is ${scores.stress}% — ${scores.tier.label}`}
-          </h2>
+          </div>
           <p style={{ fontSize: 13.5, color: "rgba(255,255,255,0.86)", marginTop: 8, maxWidth: 520, lineHeight: 1.55 }}>
             {scores.tier.advice}
           </p>

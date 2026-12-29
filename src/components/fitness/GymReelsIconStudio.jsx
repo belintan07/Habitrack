@@ -710,7 +710,7 @@ export default function GymReelsIconStudio({ onQuickAgentPrompt }) {
           </div>
 
           <div style={{ position: "relative", zIndex: 2, margin: "24px 0" }}>
-            <h2
+            <div
               style={{
                 fontSize: 24,
                 fontWeight: 700,
@@ -722,7 +722,7 @@ export default function GymReelsIconStudio({ onQuickAgentPrompt }) {
               Gym &amp; Reels
               <br />
               Advice Icons
-            </h2>
+            </div>
             <p style={{ fontSize: 12, color: "#9ca3af", marginTop: 8, lineHeight: 1.45 }}>
               Tap any monoline icon to inspect Instagram form cues &amp; training advice.
             </p>

@@ -817,6 +817,78 @@ body {
   }
 }
 
+/* ── Album Cover-Flow Transition & Motion-Tracked Risk Bars ── */
+@keyframes bhBarSweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+@keyframes bhEqPulse {
+  0%, 100% { transform: scaleY(0.55); opacity: 0.72; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+.bh-album-stage {
+  position: relative;
+  height: 295px;
+  perspective: 1200px;
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.bh-album-card {
+  position: absolute;
+  width: min(320px, 84%);
+  height: 238px;
+  border-radius: 22px;
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--bgc);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.52s ease, filter 0.52s ease, box-shadow 0.45s ease;
+  will-change: transform, opacity;
+  cursor: pointer;
+}
+
+.bh-bar-track {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--bgr);
+  border: 1px solid var(--bd);
+  overflow: hidden;
+}
+
+.bh-bar-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  transition: width 0.72s cubic-bezier(0.22, 1, 0.36, 1), background 0.4s ease;
+}
+
+.bh-bar-fill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  animation: bhBarSweep 2.6s ease-in-out infinite;
+}
+
+.bh-eq-bar {
+  width: 4px;
+  border-radius: 999px;
+  transform-origin: bottom center;
+  animation: bhEqPulse 1.4s ease-in-out infinite;
+}
+
 /* ── Reduced Motion Support ── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

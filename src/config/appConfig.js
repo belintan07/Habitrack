@@ -3,7 +3,7 @@ export const APP_CONFIG = {
     name: "Fitness and Habitrackzz",
     shortName: "Habitrackzz",
     monogram: "FH",
-    tagline: "Discipline, Workouts & Action-Taking AI Agents",
+    tagline: "Gym Training, Diet Nutrition & Personal Health Care",
     motto: "Ini excuses ku chance illa",
     urlLabel: "app.habitrackzz.io",
     creator: "Belintan B.",
@@ -40,17 +40,57 @@ export const APP_CONFIG = {
   navItems: [
     { id: "dashboard", label: "Overview", path: "overview", icon: "grid", short: "Home" },
     { id: "fitness", label: "Fitness", path: "fitness", icon: "dumbbell", short: "Fitness" },
+    { id: "health", label: "Diet & Care", path: "health", icon: "utensils", short: "Diet" },
     { id: "habits", label: "Habits", path: "habits", icon: "target", short: "Habits" },
-    { id: "coach", label: "Coach", path: "coach", icon: "mic", short: "Coach", badge: "VOICE" },
+    { id: "coach", label: "Coach", path: "coach", icon: "mic", short: "Coach" },
     { id: "agent", label: "AI Agent", path: "ai-agent", icon: "bot", short: "Agent" },
-    { id: "community", label: "Community", path: "community", icon: "users", short: "Social" },
-    { id: "explore", label: "Explore", path: "explore", icon: "sparkles", short: "Explore" }
+    { id: "community", label: "Community", path: "community", icon: "users", short: "Social" }
   ],
 
   secondaryPages: [
+    { id: "badhabits", label: "Bad Habit AI Lab", path: "bad-habits", icon: "shield" },
     { id: "progress", label: "Progress Analytics", path: "progress", icon: "chart" },
     { id: "calendar", label: "365-Day Calendar", path: "calendar", icon: "calendar" },
-    { id: "settings", label: "Settings & App", path: "settings", icon: "settings" }
+    { id: "explore", label: "Resources & Showcase", path: "explore", icon: "sparkles" },
+    { id: "settings", label: "Profile & Settings", path: "settings", icon: "settings" }
+  ],
+
+  dietGoals: [
+    { id: "cut", label: "Lean Cut", desc: "Preserve muscle in a clean deficit", calories: 1950, protein: 145, carbs: 185, fats: 62, fiber: 32, color: "#06b6d4" },
+    { id: "maintain", label: "Maintain", desc: "Balanced energy & steady wellness", calories: 2300, protein: 135, carbs: 260, fats: 75, fiber: 34, color: "#10b981" },
+    { id: "gain", label: "Muscle Gain", desc: "Controlled surplus for strength growth", calories: 2750, protein: 165, carbs: 340, fats: 80, fiber: 36, color: "#ea580c" },
+    { id: "metabolic", label: "Metabolic Care", desc: "Lower glycemic load & heart health", calories: 2050, protein: 125, carbs: 175, fats: 78, fiber: 38, color: "#8b5cf6" }
+  ],
+
+  mealSlots: [
+    { id: "breakfast", label: "Breakfast" },
+    { id: "lunch", label: "Lunch" },
+    { id: "snack", label: "Pre/Post Snack" },
+    { id: "dinner", label: "Dinner" }
+  ],
+
+  foodPresets: [
+    { id: "f1", slot: "breakfast", name: "Oats, Whey & Mixed Berries", serving: "1 bowl (320g)", calories: 410, protein: 34, carbs: 49, fats: 9, fiber: 8, veg: true },
+    { id: "f2", slot: "breakfast", name: "Egg Whites & Avocado Toast", serving: "4 whites + 2 slices", calories: 360, protein: 26, carbs: 30, fats: 15, fiber: 7, veg: false },
+    { id: "f3", slot: "breakfast", name: "Ragi Dosa & Sambar", serving: "2 dosas + 1 cup", calories: 340, protein: 14, carbs: 56, fats: 6, fiber: 9, veg: true },
+    { id: "f4", slot: "lunch", name: "Grilled Chicken & Rice Bowl", serving: "180g chicken + rice", calories: 560, protein: 46, carbs: 58, fats: 14, fiber: 5, veg: false },
+    { id: "f5", slot: "lunch", name: "Paneer Bhurji & 2 Phulkas", serving: "150g paneer + roti", calories: 490, protein: 30, carbs: 44, fats: 21, fiber: 7, veg: true },
+    { id: "f6", slot: "lunch", name: "Dal Tadka, Brown Rice & Salad", serving: "1 plate (420g)", calories: 445, protein: 18, carbs: 66, fats: 11, fiber: 10, veg: true },
+    { id: "f7", slot: "snack", name: "Greek Yogurt & Roasted Almonds", serving: "200g + 15g almonds", calories: 230, protein: 21, carbs: 11, fats: 11, fiber: 2, veg: true },
+    { id: "f8", slot: "snack", name: "Sprouts Chaat & Lemon", serving: "1 bowl (180g)", calories: 195, protein: 14, carbs: 30, fats: 2, fiber: 8, veg: true },
+    { id: "f9", slot: "snack", name: "Whey Isolate Shake & Banana", serving: "1 scoop + 1 medium", calories: 225, protein: 26, carbs: 27, fats: 2, fiber: 3, veg: true },
+    { id: "f10", slot: "dinner", name: "Fish Curry & Foxtail Millet", serving: "160g fish + millet", calories: 470, protein: 38, carbs: 42, fats: 16, fiber: 6, veg: false },
+    { id: "f11", slot: "dinner", name: "Tofu Stir-Fry & Quinoa", serving: "180g tofu + quinoa", calories: 420, protein: 28, carbs: 38, fats: 17, fiber: 8, veg: true },
+    { id: "f12", slot: "dinner", name: "Grilled Chicken Salad Bowl", serving: "1 large bowl", calories: 380, protein: 40, carbs: 16, fats: 17, fiber: 7, veg: false }
+  ],
+
+  defaultSupplements: [
+    { id: "sup-whey", name: "Whey Protein Isolate", dose: "1 scoop · post-workout", timing: "Post-Workout" },
+    { id: "sup-creatine", name: "Creatine Monohydrate", dose: "5g · daily with water", timing: "Anytime" },
+    { id: "sup-d3", name: "Vitamin D3", dose: "2000 IU · with meal", timing: "Lunch" },
+    { id: "sup-omega", name: "Omega-3 Fish / Algae Oil", dose: "1000 mg · EPA/DHA", timing: "Dinner" },
+    { id: "sup-electro", name: "Electrolyte Hydration", dose: "1 sachet · during gym", timing: "Training" },
+    { id: "sup-multi", name: "Daily Multivitamin", dose: "1 tablet · after breakfast", timing: "Breakfast" }
   ],
 
   workouts: [

@@ -155,7 +155,7 @@ export default function WellnessQuiz({ onComplete, onSkip, speak, voiceEnabled }
         </div>
 
         {/* Question Title */}
-        <h2
+        <div
           key={`q-${stepIdx}`}
           className="ht-up"
           style={{
@@ -168,7 +168,7 @@ export default function WellnessQuiz({ onComplete, onSkip, speak, voiceEnabled }
           }}
         >
           {isIntake ? currentIntake.prompt : currentTrivia.question}
-        </h2>
+        </div>
 
         {/* Option Pills (faithful to Images 4 & 5) */}
         <div key={`opts-${stepIdx}`} className="ht-up" style={{ display: "flex", flexDirection: "column", gap: 11 }}>

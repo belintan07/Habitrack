@@ -259,9 +259,9 @@ export default function VoiceTrainer({
           <span className="ht-badge" style={{ background: "rgba(234,88,12,0.18)", color: "#fb923c" }}>
             Coach Nova · Voice Gym Trainer
           </span>
-          <h2 style={{ fontSize: 22, fontWeight: 800, color: "var(--tx)", marginTop: 10, letterSpacing: "-0.4px" }}>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "var(--tx)", marginTop: 10, letterSpacing: "-0.4px" }}>
             {listening ? "Listening to you..." : "Speak or Tap a Command"}
-          </h2>
+          </div>
           <p style={{ fontSize: 12.5, color: "var(--txs)", marginTop: 6, maxWidth: 320 }}>
             I ask trainer check-in questions, coach your breath, log workouts, add habits, and set reminder alarms.
           </p>

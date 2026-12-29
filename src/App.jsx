@@ -29,13 +29,28 @@ import {
   getQuizResult,
   saveQuizResult,
   getHydrationState,
-  saveHydrationState
+  saveHydrationState,
+  getDefaultNutrition,
+  getNutritionState,
+  saveNutritionState,
+  getDefaultHealthCare,
+  getHealthCareState,
+  saveHealthCareState,
+  getDefaultBadHabits,
+  getBadHabitsState,
+  saveBadHabitsState,
+  getPersonalChat,
+  savePersonalChat,
+  getPublicChat,
+  savePublicChat
 } from "./utils/storageUtils";
 
 const VALID_TABS = new Set([
   "dashboard",
   "fitness",
+  "health",
   "habits",
+  "badhabits",
   "coach",
   "water",
   "agent",
@@ -59,6 +74,11 @@ export default function App() {
   const [reminders, setReminders] = useState(() => getReminders());
   const [quizResult, setQuizResult] = useState(() => getQuizResult());
   const [hydration, setHydration] = useState(() => getHydrationState());
+  const [nutrition, setNutrition] = useState(() => getNutritionState());
+  const [healthcare, setHealthcare] = useState(() => getHealthCareState());
+  const [badHabits, setBadHabits] = useState(() => getBadHabitsState());
+  const [personalChat, setPersonalChat] = useState(() => getPersonalChat());
+  const [publicChat, setPublicChat] = useState(() => getPublicChat());
   const [activeAlarm, setActiveAlarm] = useState(null);
   const [initialCoachSubTab, setInitialCoachSubTab] = useState(() => {
     try {
@@ -508,6 +528,232 @@ export default function App() {
     [me]
   );
 
+  const handleSetDietGoal = useCallback((goalId) => {
+    setNutrition((prev) => {
+      const next = { ...prev, goalId };
+      saveNutritionState(next);
+      return next;
+    });
+  }, []);
+
+  const handleAddMeal = useCallback(
+    (meal) => {
+      const today = todayStr();
+      const entry = {
+        id: `m-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+        slot: meal.slot || "lunch",
+        name: meal.name,
+        serving: meal.serving || "1 serving",
+        calories: Number(meal.calories) || 0,
+        protein: Number(meal.protein) || 0,
+        carbs: Number(meal.carbs) || 0,
+        fats: Number(meal.fats) || 0,
+        fiber: Number(meal.fiber) || 0,
+        veg: meal.veg !== false,
+        ts: tsNow()
+      };
+      setNutrition((prev) => {
+        const next = {
+          ...prev,
+          mealsByDate: {
+            ...(prev.mealsByDate || {}),
+            [today]: [entry, ...(prev.mealsByDate?.[today] || [])]
+          }
+        };
+        saveNutritionState(next);
+        return next;
+      });
+      notify(`Logged ${entry.name} (${entry.calories} kcal, ${entry.protein}g protein).`);
+    },
+    [notify]
+  );
+
+  const handleDeleteMeal = useCallback(
+    (mealId) => {
+      const today = todayStr();
+      setNutrition((prev) => {
+        const next = {
+          ...prev,
+          mealsByDate: {
+            ...(prev.mealsByDate || {}),
+            [today]: (prev.mealsByDate?.[today] || []).filter((m) => m.id !== mealId)
+          }
+        };
+        saveNutritionState(next);
+        return next;
+      });
+      notify("Meal removed.");
+    },
+    [notify]
+  );
+
+  const handleUpdateBodyMetrics = useCallback((heightCm, weightKg) => {
+    setHealthcare((prev) => {
+      const next = { ...prev, heightCm, weightKg };
+      saveHealthCareState(next);
+      return next;
+    });
+  }, []);
+
+  const handleLogVitals = useCallback(
+    (entry) => {
+      const record = { id: `v-${Date.now()}`, ...entry, ts: tsNow() };
+      setHealthcare((prev) => {
+        const next = {
+          ...prev,
+          weightKg: entry.weightKg || prev.weightKg,
+          latestVitals: {
+            bpSys: entry.bpSys,
+            bpDia: entry.bpDia,
+            rhr: entry.rhr,
+            glucose: entry.glucose,
+            spo2: entry.spo2,
+            sleep: entry.sleep
+          },
+          vitalsHistory: [record, ...(prev.vitalsHistory || [])].slice(0, 30)
+        };
+        saveHealthCareState(next);
+        return next;
+      });
+      notify(`Vitals recorded: BP ${entry.bpSys}/${entry.bpDia}, HR ${entry.rhr} bpm.`);
+    },
+    [notify]
+  );
+
+  const handleToggleSupplement = useCallback((supId) => {
+    const today = todayStr();
+    setHealthcare((prev) => {
+      const dayMap = { ...(prev.supplementLogsByDate?.[today] || {}) };
+      dayMap[supId] = !dayMap[supId];
+      const next = {
+        ...prev,
+        supplementLogsByDate: { ...(prev.supplementLogsByDate || {}), [today]: dayMap }
+      };
+      saveHealthCareState(next);
+      return next;
+    });
+  }, []);
+
+  const handleAddSupplement = useCallback(
+    (sup) => {
+      const item = { id: `sup-${Date.now()}`, ...sup };
+      setHealthcare((prev) => {
+        const next = { ...prev, supplements: [...(prev.supplements || []), item] };
+        saveHealthCareState(next);
+        return next;
+      });
+      notify(`Added "${sup.name}" to daily care.`);
+    },
+    [notify]
+  );
+
+  const handleDeleteSupplement = useCallback(
+    (supId) => {
+      setHealthcare((prev) => {
+        const next = { ...prev, supplements: (prev.supplements || []).filter((s) => s.id !== supId) };
+        saveHealthCareState(next);
+        return next;
+      });
+      notify("Supplement removed.");
+    },
+    [notify]
+  );
+
+  const handleUpdateBadHabit = useCallback((id, patch) => {
+    setBadHabits((prev) => {
+      const next = prev.map((h) => (h.id === id ? { ...h, ...patch } : h));
+      saveBadHabitsState(next);
+      return next;
+    });
+  }, []);
+
+  const handleAddBadHabit = useCallback(
+    (item) => {
+      const newItem = { id: `bh-${Date.now()}`, ...item };
+      setBadHabits((prev) => {
+        const next = [newItem, ...prev];
+        saveBadHabitsState(next);
+        return next;
+      });
+      notify(`Added "${item.name}" to Risk Calculator.`);
+    },
+    [notify]
+  );
+
+  const handleDeleteBadHabit = useCallback(
+    (id) => {
+      setBadHabits((prev) => {
+        const next = prev.filter((x) => x.id !== id);
+        saveBadHabitsState(next);
+        return next;
+      });
+      notify("Removed from Risk Calculator.");
+    },
+    [notify]
+  );
+
+  const handleSendPersonalMsg = useCallback((msg) => {
+    setPersonalChat((prev) => {
+      const next = [...prev, msg].slice(-60);
+      savePersonalChat(next);
+      return next;
+    });
+  }, []);
+
+  const handleSendPublicMsg = useCallback((msg) => {
+    setPublicChat((prev) => {
+      const next = [...prev, msg].slice(-60);
+      savePublicChat(next);
+      return next;
+    });
+  }, []);
+
+  const handleClearPersonalChat = useCallback(() => {
+    const initial = [
+      {
+        id: `pc-reset-${Date.now()}`,
+        role: "ai",
+        author: "Habitrackzz Personal AI",
+        text: "Personal chat cleared. Ready for your next risk calculation or quit plan.",
+        tier: { label: "Good", color: "#10b981" },
+        ts: tsNow()
+      }
+    ];
+    setPersonalChat(initial);
+    savePersonalChat(initial);
+  }, []);
+
+  const handleExecuteChatAction = useCallback(
+    (action) => {
+      if (!action) return;
+      if (action.type === "set_reduction") {
+        handleUpdateBadHabit(action.id, { reductionPct: action.pct });
+      } else if (action.type === "clean_day") {
+        setBadHabits((prev) => {
+          const next = prev.map((h) => (h.id === action.id ? { ...h, cleanDays: (h.cleanDays || 0) + 1 } : h));
+          saveBadHabitsState(next);
+          return next;
+        });
+      } else if (action.type === "relapse") {
+        handleUpdateBadHabit(action.id, { cleanDays: 0 });
+      } else if (action.type === "add_bad_habit") {
+        handleAddBadHabit({
+          name: action.name,
+          icon: "⚠️",
+          category: "Custom",
+          timesPerWeek: 4,
+          minsEach: 20,
+          costEach: action.costEach || 0,
+          severity: 6,
+          reductionPct: 0,
+          cleanDays: 0,
+          replacement: "5-min walk + glass of water"
+        });
+      }
+    },
+    [handleAddBadHabit, handleUpdateBadHabit]
+  );
+
   const handleUpdateHydration = useCallback((patch) => {
     setHydration((prev) => {
       const next = { ...prev, ...patch };
@@ -821,11 +1067,20 @@ export default function App() {
   const resetSampleData = useCallback(() => {
     const sampleH = getSampleHabits();
     const sampleF = getDefaultFitness();
+    const sampleN = getDefaultNutrition();
+    const sampleHC = getDefaultHealthCare();
+    const sampleBH = getDefaultBadHabits();
     setHabits(sampleH);
     setFitness(sampleF);
+    setNutrition(sampleN);
+    setHealthcare(sampleHC);
+    setBadHabits(sampleBH);
     saveMyHabits((me || OWNER).uid, sampleH);
     saveFitnessState(sampleF);
-    notify("Starter habits & Fitness metrics loaded!");
+    saveNutritionState(sampleN);
+    saveHealthCareState(sampleHC);
+    saveBadHabitsState(sampleBH);
+    notify("Starter habits, Fitness, Diet & Vitals loaded!");
   }, [me, notify]);
 
   const join = (name, avatar, color) => {
@@ -945,6 +1200,26 @@ export default function App() {
       quizResult={quizResult}
       onSaveQuizResult={handleSaveQuizResult}
       hydration={hydration}
+      nutrition={nutrition}
+      healthcare={healthcare}
+      onSetDietGoal={handleSetDietGoal}
+      onAddMeal={handleAddMeal}
+      onDeleteMeal={handleDeleteMeal}
+      onUpdateBodyMetrics={handleUpdateBodyMetrics}
+      onLogVitals={handleLogVitals}
+      onToggleSupplement={handleToggleSupplement}
+      onAddSupplement={handleAddSupplement}
+      onDeleteSupplement={handleDeleteSupplement}
+      badHabits={badHabits}
+      personalChat={personalChat}
+      publicChat={publicChat}
+      onUpdateBadHabit={handleUpdateBadHabit}
+      onAddBadHabit={handleAddBadHabit}
+      onDeleteBadHabit={handleDeleteBadHabit}
+      onSendPersonalMsg={handleSendPersonalMsg}
+      onSendPublicMsg={handleSendPublicMsg}
+      onClearPersonalChat={handleClearPersonalChat}
+      onExecuteChatAction={handleExecuteChatAction}
       onUpdateHydration={handleUpdateHydration}
       onToggleHydration={handleToggleHydration}
       onLogWater={handleLogWater}

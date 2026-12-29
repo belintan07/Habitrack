@@ -524,9 +524,9 @@ export default function ExplorePage({
             <div style={{ fontSize: 11, fontWeight: 700, color: "#8b5cf6", textTransform: "uppercase", letterSpacing: 0.7 }}>
               AI-Typed Courses · Enquiry Ready
             </div>
-            <h2 style={{ fontSize: 23, fontWeight: 800, color: "var(--tx)", marginTop: 2 }}>
+            <div style={{ fontSize: 23, fontWeight: 800, color: "var(--tx)", marginTop: 2 }}>
               AI Courses Catalogue ({filteredCourses.length}/{aiCourses.length})
-            </h2>
+            </div>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
             <input
@@ -682,9 +682,9 @@ export default function ExplorePage({
             <div style={{ fontSize: 11, fontWeight: 700, color: "#06b6d4", textTransform: "uppercase", letterSpacing: 0.7 }}>
               Stack Directory · Copy Install &amp; Docs
             </div>
-            <h2 style={{ fontSize: 23, fontWeight: 800, color: "var(--tx)", marginTop: 2 }}>
+            <div style={{ fontSize: 23, fontWeight: 800, color: "var(--tx)", marginTop: 2 }}>
               All AI &amp; Full-Stack Libraries ({filteredLibraries.length}/{aiLibraries.length})
-            </h2>
+            </div>
           </div>
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
             <input
@@ -845,9 +845,9 @@ export default function ExplorePage({
             <div style={{ fontSize: 11, fontWeight: 700, color: "#10b981", textTransform: "uppercase", letterSpacing: 0.7 }}>
               Local + WhatsApp Handoff
             </div>
-            <h2 style={{ fontSize: 21, fontWeight: 800, color: "var(--tx)", marginTop: 2 }}>
+            <div style={{ fontSize: 21, fontWeight: 800, color: "var(--tx)", marginTop: 2 }}>
               AI Course Enquiry
-            </h2>
+            </div>
             <p style={{ fontSize: 12, color: "var(--txm)", marginTop: 3 }}>
               Enquiries are saved in your browser ({enquiries.length} saved). Share straight to WhatsApp or ask the AI Agent to generate a study plan.
             </p>
@@ -1088,7 +1088,7 @@ export default function ExplorePage({
           <div style={{ fontSize: 11, fontWeight: 700, color: "#10b981", textTransform: "uppercase", letterSpacing: 0.7 }}>
             Architecture Highlights
           </div>
-          <h2 style={{ fontSize: 22, fontWeight: 800, color: "var(--tx)", marginTop: 2 }}>Bento Grid Feature Breakdown</h2>
+          <div style={{ fontSize: 22, fontWeight: 800, color: "var(--tx)", marginTop: 2 }}>Bento Grid Feature Breakdown</div>
         </div>
         <div className="fh-bento">
           {APP_CONFIG.bentoFeatures.map((feat, idx) => (
@@ -1139,7 +1139,7 @@ export default function ExplorePage({
               <div style={{ fontSize: 11, fontWeight: 700, color: activeTestimonial.color, textTransform: "uppercase", letterSpacing: 0.7 }}>
                 Auto-Rotating Testimonials {paused ? "· Paused" : "· Live"}
               </div>
-              <h2 style={{ fontSize: 20, fontWeight: 800, color: "var(--tx)", marginTop: 2 }}>What Builders &amp; Athletes Say</h2>
+              <div style={{ fontSize: 20, fontWeight: 800, color: "var(--tx)", marginTop: 2 }}>What Builders &amp; Athletes Say</div>
             </div>
             <div style={{ display: "flex", gap: 6 }}>
               <button

@@ -11,12 +11,12 @@ export default function BottomNav({ page, setPage }) {
   const primary = [
     { id: "dashboard", label: "Home", icon: "grid" },
     { id: "fitness", label: "Fitness", icon: "dumbbell" },
-    { id: "coach", label: "Coach", icon: "mic" },
+    { id: "health", label: "Diet", icon: "utensils" },
     { id: "habits", label: "Habits", icon: "target" },
     { id: "more", label: "More", icon: "menu" }
   ];
 
-  const isMorePage = ["agent", "community", "explore", "calendar", "progress", "settings", "feed", "board", "discover", "profile"].includes(page);
+  const isMorePage = ["badhabits", "coach", "agent", "community", "explore", "calendar", "progress", "settings", "feed", "board", "discover", "profile"].includes(page);
   const activeKey = isMorePage ? "more" : page;
 
   useLayoutEffect(() => {
@@ -88,12 +88,14 @@ export default function BottomNav({ page, setPage }) {
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8 }}>
               {[
-                { id: "water", label: "Water Reminder", icon: "droplet", color: "#06b6d4" },
+                { id: "badhabits", label: "Bad Habit AI", icon: "shield", color: "#ef4444" },
+                { id: "coach", label: "Voice Coach", icon: "mic", color: "#06b6d4" },
+                { id: "water", label: "Water Reminder", icon: "droplet", color: "#0ea5e9" },
                 { id: "agent", label: "AI Agent", icon: "bot", color: "#8b5cf6" },
                 { id: "community", label: "Community", icon: "users", color: "#10b981" },
-                { id: "explore", label: "Explore", icon: "sparkles", color: "#3b82f6" },
-                { id: "progress", label: "Progress", icon: "chart", color: "#0ea5e9" },
+                { id: "progress", label: "Progress", icon: "chart", color: "#3b82f6" },
                 { id: "calendar", label: "365 Calendar", icon: "calendar", color: "#f59e0b" },
+                { id: "explore", label: "Resources", icon: "sparkles", color: "#a78bfa" },
                 { id: "settings", label: "Profile & ID", icon: "settings", color: "#ea580c" }
               ].map((item) => (
                 <button

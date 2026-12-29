@@ -1,4 +1,4 @@
-const CACHE_NAME = "habitrackzz-v7";
+const CACHE_NAME = "habitrackzz-v9";
 const APP_SHELL = [
   "./",
   "./index.html",

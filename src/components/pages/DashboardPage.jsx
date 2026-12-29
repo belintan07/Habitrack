@@ -9,6 +9,7 @@ import {
   todayStr
 } from "../../utils/dateUtils";
 import { formatCountdown } from "../../utils/wellnessUtils";
+import { calcDailyMacros, calcBMI } from "../../utils/healthUtils";
 import Icon from "../common/Icon";
 import PortfolioProfileCard from "../common/PortfolioProfileCard";
 import EditorialSpotlight from "../dashboard/EditorialSpotlight";
@@ -18,6 +19,8 @@ export default function DashboardPage({
   habits = [],
   fitness,
   hydration,
+  nutrition,
+  healthcare,
   onLogWater,
   onToggleHydration,
   doneToday,
@@ -64,6 +67,9 @@ export default function DashboardPage({
   const weeklyTarget = chartData.reduce((acc, d) => acc + d.total, 0);
   const weeklyPct = weeklyTarget ? Math.round((weeklyCompleted / weeklyTarget) * 100) : 0;
   const stepsPct = Math.min(100, Math.round((fitness.steps / fitness.stepsGoal) * 100));
+  const dietGoal = APP_CONFIG.dietGoals.find((g) => g.id === nutrition?.goalId) || APP_CONFIG.dietGoals[1];
+  const todayMacros = useMemo(() => calcDailyMacros(nutrition?.mealsByDate?.[todayStr()] || []), [nutrition]);
+  const dashBmi = useMemo(() => calcBMI(healthcare?.heightCm || 174, healthcare?.weightKg || 72), [healthcare]);
 
   // Dual SVG Chart math
   const svgWidth = 660;
@@ -138,6 +144,9 @@ export default function DashboardPage({
           </button>
           <button onClick={() => setPage("fitness")} className="ht-btn sm">
             <Icon name="dumbbell" size={14} /> Start Workout
+          </button>
+          <button onClick={() => setPage("health")} className="ht-btn sm em">
+            <Icon name="utensils" size={14} /> Diet &amp; Care
           </button>
           <button onClick={() => setPage("agent")} className="ht-btn sm vi">
             <Icon name="bot" size={14} /> Run AI Agent
@@ -324,9 +333,9 @@ export default function DashboardPage({
             <span className="ht-badge" style={{ background: "rgba(139, 92, 246, 0.2)", color: "#c4b5fd" }}>
               AI Agent Studio
             </span>
-            <h2 style={{ fontSize: 18, fontWeight: 800, color: "var(--tx)", marginTop: 10, letterSpacing: "-0.3px", lineHeight: 1.2 }}>
+            <div style={{ fontSize: 18, fontWeight: 800, color: "var(--tx)", marginTop: 10, letterSpacing: "-0.3px", lineHeight: 1.2 }}>
               Action-Taking AI Agent
-            </h2>
+            </div>
             <p style={{ fontSize: 12.5, color: "var(--txs)", marginTop: 6, lineHeight: 1.55 }}>
               Execute real actions on your habits &amp; workouts with structured tool calls and live traces.
             </p>
@@ -487,6 +496,66 @@ export default function DashboardPage({
             Open Fitness Studio <Icon name="arrowRight" size={13} />
           </button>
         </div>
+      </div>
+
+      {/* Diet Nutrition & Health Care Vitals Snapshot */}
+      <div
+        className="ht-card fh-card-lift"
+        style={{
+          marginBottom: 16,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 16,
+          background: "linear-gradient(120deg, rgba(16,185,129,0.13), var(--bgc) 60%, rgba(56,189,248,0.1))",
+          borderColor: "rgba(16,185,129,0.3)"
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+          <div style={{ width: 46, height: 46, borderRadius: 14, background: "rgba(16,185,129,0.18)", color: "#10b981", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Icon name="stethoscope" size={22} />
+          </div>
+          <div>
+            <div style={{ fontSize: 14.5, fontWeight: 800, color: "var(--tx)" }}>Diet &amp; Health Care Snapshot</div>
+            <div style={{ fontSize: 12, color: "var(--txs)", marginTop: 2 }}>
+              <strong>{todayMacros.calories}</strong> / {dietGoal.calories} kcal · <strong>{todayMacros.protein}g</strong> protein · BMI <strong>{dashBmi.bmi}</strong> ({dashBmi.category}) · BP <strong>{healthcare?.latestVitals?.bpSys || 118}/{healthcare?.latestVitals?.bpDia || 76}</strong>
+            </div>
+          </div>
+        </div>
+        <button onClick={() => setPage("health")} className="ht-btn sm em">
+          Open Diet &amp; Care <Icon name="arrowRight" size={13} />
+        </button>
+      </div>
+
+      {/* Bad Habit Risk Calculator & Dual AI Chat Quick Card */}
+      <div
+        className="ht-card fh-card-lift"
+        style={{
+          marginBottom: 16,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: 14,
+          background: "linear-gradient(120deg, rgba(239,68,68,0.12), var(--bgc) 55%, rgba(139,92,246,0.14))",
+          borderColor: "rgba(239,68,68,0.28)"
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+          <div style={{ width: 46, height: 46, borderRadius: 14, background: "rgba(239,68,68,0.16)", color: "#f87171", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <Icon name="shield" size={22} />
+          </div>
+          <div>
+            <div style={{ fontSize: 14.5, fontWeight: 800, color: "var(--tx)" }}>Bad Habit Calculator &amp; Personal / Public AI Chat</div>
+            <div style={{ fontSize: 12, color: "var(--txs)", marginTop: 2 }}>
+              4-tier meter (<strong style={{ color: "#10b981" }}>Good</strong> · <strong style={{ color: "#38bdf8" }}>Not Bad</strong> · <strong style={{ color: "#f59e0b" }}>Medium</strong> · <strong style={{ color: "#ef4444" }}>Danger</strong>) with album transition bars &amp; motion tilt.
+            </div>
+          </div>
+        </div>
+        <button onClick={() => setPage("badhabits")} className="ht-btn sm vi">
+          Open Risk Lab <Icon name="arrowRight" size={13} />
+        </button>
       </div>
 
       {/* Ocean-Blue Coach Quick Launch Strip (Voice Trainer, Quiz, Speedometer Breath Gauge, Alarms) */}
@@ -660,7 +729,7 @@ export default function DashboardPage({
       {/* Interactive 7-Day Habits Grid */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
         <div>
-          <h2 style={{ fontSize: 16, fontWeight: 800, color: "var(--tx)" }}>Today's Focus Habits</h2>
+          <div style={{ fontSize: 16, fontWeight: 800, color: "var(--tx)" }}>Today's Focus Habits</div>
           <p style={{ fontSize: 11.5, color: "var(--txm)" }}>{totalDays} cumulative habit logs · Click any day to toggle</p>
         </div>
         <button onClick={() => setPage("progress")} className="ht-btn sm">
