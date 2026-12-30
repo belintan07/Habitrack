@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" fill="none" role="img" aria-label="Cardio conditioning pulse illustration">
+  <rect width="400" height="220" rx="20" fill="#141418" />
+  <circle cx="110" cy="170" r="120" fill="#8B0A1E" fill-opacity="0.28" />
+  <path d="M28 124h64l28-62 36 106 34-80 28 36h48l24-28 24 28h58" stroke="#C8102E" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+  <circle cx="372" cy="124" r="10" fill="#D4AF37" />
+  <path d="M28 164h344" stroke="#F5E6D3" stroke-opacity="0.16" stroke-width="2" stroke-dasharray="6 8" />
+</svg>

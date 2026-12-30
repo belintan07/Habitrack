@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" fill="none" role="img" aria-label="HABITRACK full logo">
+  <defs>
+    <linearGradient id="htf-red" x1="18" y1="16" x2="128" y2="144" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E11D3B" />
+      <stop offset="55%" stop-color="#C8102E" />
+      <stop offset="100%" stop-color="#8B0A1E" />
+    </linearGradient>
+    <linearGradient id="htf-gold" x1="108" y1="20" x2="132" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F1D279" />
+      <stop offset="100%" stop-color="#D4AF37" />
+    </linearGradient>
+  </defs>
+  <!-- Mark Container -->
+  <g transform="translate(8,8) scale(0.5625)">
+    <rect width="256" height="256" rx="54" fill="#0D0D0F" />
+    <rect x="6" y="6" width="244" height="244" rx="48" stroke="#C8102E" stroke-opacity="0.45" stroke-width="4" />
+    <rect x="44" y="68" width="22" height="24" rx="6" fill="#8B0A1E" />
+    <rect x="74" y="58" width="22" height="34" rx="6" fill="#C8102E" />
+    <rect x="104" y="48" width="22" height="44" rx="6" fill="#E11D3B" />
+    <rect x="134" y="38" width="22" height="54" rx="6" fill="#F5E6D3" />
+    <path d="M44 82 L212 40 L204 72 L124 216 L78 216 L154 78 L44 96 Z" fill="url(#htf-red)" />
+    <path d="M84 150c6-18 19-28 34-26 9 1 16 7 19 15l-12 7c-3-6-8-9-14-8-8 1-14 8-16 17l-11-5Z" fill="#F5E6D3" />
+    <circle cx="116" cy="112" r="9.5" fill="#F5E6D3" />
+    <path d="M133 136c11-4 22-12 29-24l12 8c-10 17-25 28-40 33l-1-17Z" fill="#F5E6D3" />
+    <circle cx="204" cy="48" r="10.5" fill="url(#htf-gold)" />
+  </g>
+  <!-- Wordmark -->
+  <text x="176" y="96" fill="#F5E6D3" font-family="'Bebas Neue', 'Oswald', Impact, Arial Narrow, sans-serif" font-size="84" font-weight="700" letter-spacing="8">HABITRACK</text>
+  <rect x="178" y="109" width="286" height="4" rx="2" fill="#C8102E" />
+  <rect x="472" y="109" width="44" height="4" rx="2" fill="#D4AF37" />
+  <text x="178" y="133" fill="#B8A99A" font-family="'Inter', 'Segoe UI', Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="4.6">ELITE ATHLETE HABIT SYSTEM</text>
+</svg>

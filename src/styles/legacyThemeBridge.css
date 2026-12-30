@@ -1,0 +1,214 @@
+/* Bridges legacy studio components onto HABITRACK Elite Red / Cream / Charcoal / Gold tokens */
+:root {
+  --bgc: var(--surface);
+  --bgr: var(--surface-elevated);
+  --bgi: var(--bg);
+  --bgh: var(--surface-elevated);
+  --bgb: rgba(13, 13, 15, 0.86);
+  --glass: rgba(20, 20, 24, 0.78);
+  --bd: var(--border);
+  --bds: rgba(200, 16, 46, 0.45);
+  --tx: var(--text);
+  --txs: var(--text-muted);
+  --txm: var(--text-subtle);
+  --shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+  --emerald: #10b981;
+  --violet: #8b5cf6;
+  --cyan: #06b6d4;
+}
+
+.light {
+  --bgb: rgba(251, 247, 242, 0.9);
+  --glass: rgba(255, 255, 255, 0.86);
+  --shadow: 0 12px 30px rgba(20, 18, 18, 0.08);
+}
+
+@keyframes htUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes htIn {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fhSlideProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes fhMarquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.ht-fd {
+  font-family: "Bebas Neue", "Oswald", Impact, sans-serif;
+  letter-spacing: 0.03em;
+}
+
+.ht-up {
+  animation: htUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ht-in {
+  animation: htIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.ht-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 18px;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease, box-shadow 0.24s ease;
+}
+
+.ht-card:hover {
+  border-color: rgba(200, 16, 46, 0.38);
+}
+
+.fh-card-lift:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+
+.fh-ocean-card {
+  background: linear-gradient(170deg, #8b0a1e 0%, #c8102e 52%, #141418 100%);
+  border: 1px solid rgba(245, 230, 211, 0.22);
+  box-shadow: 0 18px 44px rgba(200, 16, 46, 0.28);
+}
+
+.fh-water-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 18px;
+  align-items: start;
+}
+
+@media (max-width: 880px) {
+  .fh-water-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.fh-slide-progress {
+  transform-origin: left center;
+  animation: fhSlideProgress 4.4s linear infinite;
+}
+
+.fh-marquee-track {
+  display: flex;
+  gap: 10px;
+  width: max-content;
+  animation: fhMarquee 24s linear infinite;
+}
+
+.ht-btn {
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 40px;
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.ht-btn:hover {
+  background: var(--surface-elevated);
+  border-color: rgba(200, 16, 46, 0.45);
+  transform: translateY(-1px);
+}
+
+.ht-btn:active {
+  transform: scale(0.97);
+}
+
+.ht-btn.pr {
+  background: linear-gradient(135deg, #c8102e, #8b0a1e);
+  border-color: transparent;
+  color: #f5e6d3;
+  box-shadow: 0 4px 16px rgba(200, 16, 46, 0.36);
+}
+
+.ht-btn.pr:hover {
+  background: linear-gradient(135deg, #e11d3b, #c8102e);
+}
+
+.ht-btn.em {
+  background: linear-gradient(135deg, #059669, #10b981);
+  border-color: transparent;
+  color: #fff;
+}
+
+.ht-btn.vi {
+  background: linear-gradient(135deg, #b48a1e, #d4af37);
+  border-color: transparent;
+  color: #0d0d0f;
+}
+
+.ht-btn.sm {
+  padding: 6px 13px;
+  font-size: 12px;
+  min-height: 36px;
+}
+
+.ht-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ht-inp {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, sans-serif;
+  font-size: 13.5px;
+  outline: none;
+  min-height: 44px;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.ht-inp:focus {
+  border-color: #c8102e;
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.2);
+}
+
+.ht-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2.5px 9px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.ht-av {
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+@media (max-width: 639px) {
+  .ht-inp,
+  .ht-btn {
+    min-height: 44px;
+  }
+}

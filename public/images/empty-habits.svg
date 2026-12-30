@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" fill="none" role="img" aria-label="Empty habits state illustration">
+  <rect width="320" height="200" rx="20" fill="#141418" />
+  <rect x="64" y="54" width="192" height="24" rx="8" fill="#1D1D23" />
+  <rect x="64" y="88" width="152" height="24" rx="8" fill="#1D1D23" />
+  <rect x="64" y="122" width="118" height="24" rx="8" fill="#8B0A1E" fill-opacity="0.45" />
+  <circle cx="240" cy="134" r="24" fill="#C8102E" />
+  <path d="M240 124v20M230 134h20" stroke="#F5E6D3" stroke-width="4" stroke-linecap="round" />
+</svg>

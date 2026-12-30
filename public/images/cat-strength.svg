@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 220" fill="none" role="img" aria-label="Strength training geometric illustration">
+  <rect width="400" height="220" rx="20" fill="#141418" />
+  <circle cx="310" cy="60" r="110" fill="#C8102E" fill-opacity="0.22" />
+  <rect x="78" y="102" width="244" height="16" rx="8" fill="#F5E6D3" />
+  <rect x="64" y="54" width="26" height="112" rx="6" fill="#C8102E" />
+  <rect x="96" y="68" width="20" height="84" rx="5" fill="#8B0A1E" />
+  <rect x="310" y="54" width="26" height="112" rx="6" fill="#C8102E" />
+  <rect x="284" y="68" width="20" height="84" rx="5" fill="#8B0A1E" />
+  <circle cx="200" cy="110" r="14" fill="#D4AF37" />
+</svg>
