@@ -196,47 +196,66 @@ export default function PortfolioProfileCard({ me, bestStreak = 0, totalDays = 0
 
         {/* Avatar + Identity + CTA */}
         <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-          <div
-            style={{
-              width: compact ? 60 : 76,
-              height: compact ? 60 : 76,
-              borderRadius: 18,
-              background: "linear-gradient(135deg, #0F5C4D, #0070AD, #ea580c)",
-              padding: 2.5,
-              flexShrink: 0,
-              boxShadow: "0 10px 26px rgba(0, 112, 173, 0.28)"
-            }}
-          >
-            {!imgErr && portfolio.avatarImage ? (
-              <img
-                src={portfolio.avatarImage}
-                alt="Belintan B Employee ID Portrait"
-                onError={() => setImgErr(true)}
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  objectFit: "cover",
-                  objectPosition: "top center",
-                  borderRadius: 15.5,
-                  display: "block"
-                }}
-              />
-            ) : (
-              <div
-                style={{
-                  width: "100%",
-                  height: "100%",
-                  borderRadius: 15.5,
-                  background: "var(--bgc)",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: compact ? 24 : 30
-                }}
-              >
-                {me?.avatar || "🏆"}
-              </div>
-            )}
+          <div style={{ position: "relative", flexShrink: 0 }}>
+            <div
+              style={{
+                width: compact ? 60 : 76,
+                height: compact ? 60 : 76,
+                borderRadius: 18,
+                background: "linear-gradient(135deg, #8B0A1E, #C8102E, #D4AF37)",
+                padding: 2.5,
+                boxShadow: "0 10px 26px rgba(200, 16, 46, 0.30)"
+              }}
+            >
+              {!imgErr && portfolio.avatarImage ? (
+                <img
+                  src={portfolio.avatarImage}
+                  alt="Belintan B Employee ID Portrait"
+                  onError={() => setImgErr(true)}
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "cover",
+                    objectPosition: "top center",
+                    borderRadius: 15.5,
+                    display: "block"
+                  }}
+                />
+              ) : (
+                <div
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    borderRadius: 15.5,
+                    background: "var(--bgc)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: compact ? 24 : 30
+                  }}
+                >
+                  {me?.avatar || "🏆"}
+                </div>
+              )}
+            </div>
+            {/* Attached Animated Merged Sub-Logo Badge */}
+            <img
+              src="/brand/profile-sub-logo.gif"
+              alt="Habitrack animated 7 sub-logo"
+              title="HABITRACK · Animated Sub-Logo"
+              style={{
+                position: "absolute",
+                right: -8,
+                bottom: -8,
+                width: compact ? 28 : 34,
+                height: compact ? 28 : 34,
+                borderRadius: "50%",
+                objectFit: "cover",
+                border: "2px solid #0D0D0F",
+                boxShadow: "0 0 14px rgba(212, 175, 55, 0.5)",
+                background: "#0D0D0F"
+              }}
+            />
           </div>
 
           <div style={{ flex: "1 1 210px", minWidth: 0 }}>

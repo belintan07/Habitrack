@@ -1,12 +1,29 @@
-const CACHE_NAME = "habitrackzz-v9";
+const CACHE_NAME = "habitrack-elite-v4";
+const BUILD_ASSETS = [];
 const APP_SHELL = [
-  "./",
-  "./index.html",
-  "./manifest.webmanifest",
-  "./icon.svg",
-  "./icon-192.png",
-  "./icon-512.png",
-  "./images/belintan-profile.webp"
+  "/",
+  "/index.html",
+  "/manifest.webmanifest",
+  "/brand/favicon.svg",
+  "/brand/logo-mark.svg",
+  "/brand/logo-full.svg",
+  "/brand/logo-mono.svg",
+  "/brand/icon-192.png",
+  "/brand/icon-512.png",
+  "/brand/icon-maskable-512.png",
+  "/brand/profile-sub-logo.jpg",
+  "/brand/profile-sub-logo.gif",
+  "/brand/profile-sub-logo-animated.svg",
+  "/images/hero-poster.svg",
+  "/images/cat-strength.svg",
+  "/images/cat-cardio.svg",
+  "/images/cat-mobility.svg",
+  "/images/cat-nutrition.svg",
+  "/images/empty-habits.svg",
+  "/images/mindset-victory.jpg",
+  "/images/mindset-focus.jpg",
+  "/images/mindset-noise.jpg",
+  ...BUILD_ASSETS
 ];
 
 self.addEventListener("install", (event) => {
@@ -19,11 +36,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
     )
   );
   self.clients.claim();
@@ -32,67 +45,44 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Navigation requests: network first with offline shell fallback
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request)
-        .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          return response;
+        .then((res) => {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+          return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(() => caches.match("/index.html"))
     );
     return;
   }
 
-  // Static assets: cache first, then network and cache update
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
       return fetch(request)
-        .then((response) => {
-          if (!response || response.status !== 200 || response.type !== "basic") {
-            return response;
-          }
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
-          return response;
+        .then((res) => {
+          if (!res || res.status !== 200 || res.type !== "basic") return res;
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+          return res;
         })
-        .catch(() => caches.match("./index.html"));
+        .catch(() => Response.error());
     })
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const action = event.action || "open";
-  const targetUrl =
-    action === "drink"
-      ? "./?tab=water&waterAction=log"
-      : action === "snooze"
-      ? "./?tab=water&waterAction=snooze"
-      : event.notification.data?.url || "./?tab=water";
-
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clients) => {
-      for (const client of clients) {
-        if ("focus" in client) {
-          client.focus();
-          client.postMessage({
-            type: "WATER_NOTIFICATION_ACTION",
-            action
-          });
-          return;
-        }
-      }
-      if (self.clients.openWindow) {
-        return self.clients.openWindow(targetUrl);
-      }
+      const existing = clients.find((c) => c.url.includes(self.location.origin));
+      if (existing) return existing.focus();
+      return self.clients.openWindow("/habits");
     })
   );
 });
